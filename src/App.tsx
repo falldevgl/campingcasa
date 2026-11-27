@@ -355,20 +355,19 @@ function HomePage() {
             </span>
             <h1 id="hero-title">{homeContent.heroTitle}</h1>
             <p>{homeContent.heroDescription}</p>
-            <div className="hero-actions">
-              <a className="button button-primary" href="#experiences">
-                Explorer la maison <ArrowRight size={16} />
-              </a>
-            </div>
+            <a
+              className="home-hero-discover"
+              href="#bienvenue"
+              aria-label="Défiler vers le bas pour découvrir"
+            >
+              <span className="home-hero-discover-icon">
+                <ArrowDown size={18} aria-hidden="true" />
+              </span>
+              <span>
+                Défiler vers le bas <strong>pour découvrir</strong>
+              </span>
+            </a>
           </div>
-          <a
-            className="hero-scroll"
-            href="#bienvenue"
-            aria-label="Défiler vers la suite"
-          >
-            <span>Défiler pour découvrir</span>
-            <ArrowDown size={16} />
-          </a>
         </section>
 
         <div className="home-marquee" aria-hidden="true">

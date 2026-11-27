@@ -789,34 +789,9 @@ create table if not exists public.debt_records (
 alter table public.restaurant_orders
   add column if not exists receipt_path text;
 
-create or replace function public.validate_restaurant_order_receipt()
-returns trigger
-language plpgsql
-security definer
-set search_path = pg_catalog, public
-as $$
-begin
-  if nullif(btrim(new.receipt_path), '') is null
-     or new.receipt_path not like 'pending/%'
-     or not exists (
-       select 1
-       from storage.objects
-       where bucket_id = 'restaurant-order-receipts'
-         and name = new.receipt_path
-     ) then
-    raise exception 'Un reçu de paiement valide doit être téléversé avant la commande.';
-  end if;
-
-  return new;
-end;
-$$;
-
 drop trigger if exists validate_restaurant_order_receipt
   on public.restaurant_orders;
-create trigger validate_restaurant_order_receipt
-  before insert on public.restaurant_orders
-  for each row
-  execute function public.validate_restaurant_order_receipt();
+drop function if exists public.validate_restaurant_order_receipt();
 
 alter table public.admin_users enable row level security;
 alter table public.accommodations enable row level security;
@@ -983,20 +958,7 @@ create policy "Admins can delete reservation payment receipts"
   );
 
 drop policy if exists "Public can upload restaurant order payment receipts" on storage.objects;
-create policy "Public can upload restaurant order payment receipts"
-  on storage.objects for insert to anon, authenticated
-  with check (
-    bucket_id = 'restaurant-order-receipts'
-    and name like 'pending/%'
-  );
-
 drop policy if exists "Public can clean up failed restaurant order receipts" on storage.objects;
-create policy "Public can clean up failed restaurant order receipts"
-  on storage.objects for delete to anon, authenticated
-  using (
-    bucket_id = 'restaurant-order-receipts'
-    and name like 'pending/%'
-  );
 
 drop policy if exists "Admins can view restaurant order payment receipts" on storage.objects;
 create policy "Admins can view restaurant order payment receipts"

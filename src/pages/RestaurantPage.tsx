@@ -548,21 +548,6 @@ export default function RestaurantPage() {
       return;
     }
     const formData = new FormData(event.currentTarget);
-    const receiptEntry = formData.get("receipt");
-    const receiptFile =
-      receiptEntry instanceof File && receiptEntry.size > 0 ? receiptEntry : null;
-    if (!receiptFile) {
-      setOrderError("Ajoutez le reçu de paiement pour envoyer votre commande.");
-      return;
-    }
-    if (!["image/jpeg", "image/png", "image/webp"].includes(receiptFile.type)) {
-      setOrderError("Le reçu doit être une image JPG, PNG ou WEBP.");
-      return;
-    }
-    if (receiptFile.size > 10 * 1024 * 1024) {
-      setOrderError("Le reçu ne doit pas dépasser 10 Mo.");
-      return;
-    }
     const deliveryAddress = String(formData.get("delivery_address") ?? "").trim();
     if (deliverySelected && deliveryAddress.length < 5) {
       setOrderError("Veuillez indiquer une adresse de livraison précise.");
@@ -578,27 +563,8 @@ export default function RestaurantPage() {
       .filter(Boolean)
       .join("\n");
     setIsSubmittingOrder(true);
-    let uploadedReceiptPath: string | null = null;
-    let orderSubmissionPhase = "téléversement du reçu";
+    const orderSubmissionPhase = "enregistrement de la commande";
     try {
-      const safeName = receiptFile.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-      uploadedReceiptPath = `pending/${crypto.randomUUID()}-${safeName}`;
-      const { error: uploadError } = await supabase.storage
-        .from("restaurant-order-receipts")
-        .upload(uploadedReceiptPath, receiptFile, {
-          contentType: receiptFile.type,
-          upsert: false,
-        });
-      if (uploadError) {
-        if ("statusCode" in uploadError && uploadError.statusCode === "404") {
-          throw new Error(
-            "Le stockage des reçus n’est pas encore configuré. Contactez l’établissement.",
-          );
-        }
-        throw uploadError;
-      }
-
-      orderSubmissionPhase = "enregistrement de la commande";
       const orderId = crypto.randomUUID();
       const { error } = await supabase.from("restaurant_orders").insert({
         id: orderId,
@@ -607,7 +573,6 @@ export default function RestaurantPage() {
         items: cartItems,
         total: orderTotal,
         note: orderNote,
-        receipt_path: uploadedReceiptPath,
       });
       if (error) throw error;
       setOrderReceipt({
@@ -633,14 +598,6 @@ export default function RestaurantPage() {
       form.reset();
     } catch (error) {
       console.error("Échec de l’enregistrement de la commande.", error);
-      if (uploadedReceiptPath) {
-        const { error: cleanupError } = await supabase.storage
-          .from("restaurant-order-receipts")
-          .remove([uploadedReceiptPath]);
-        if (cleanupError) {
-          console.error("Le reçu téléversé n’a pas pu être supprimé après l’échec de la commande.", cleanupError);
-        }
-      }
       setOrderError(
         `Échec pendant l’étape « ${orderSubmissionPhase} » : ${getErrorMessage(error)}`,
       );
@@ -994,7 +951,7 @@ export default function RestaurantPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby={orderReceipt ? undefined : "restaurant-order-modal-title"}
-            aria-label={orderReceipt ? "Télécharger le reçu de paiement" : undefined}
+            aria-label={orderReceipt ? "Récapitulatif de commande" : undefined}
           >
             {!orderReceipt && (
               <header className="restaurant-order-modal-header">
@@ -1087,16 +1044,30 @@ export default function RestaurantPage() {
                     Téléphone *
                     <input name="phone" type="tel" autoComplete="tel" minLength={6} maxLength={30} required />
                   </label>
-                  <label className="restaurant-order-receipt">
-                    <span>Reçu de paiement *</span>
-                    <span className="restaurant-order-field-note">JPG, PNG ou WEBP · 10 Mo max</span>
-                    <input
-                      name="receipt"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      required
-                    />
-                  </label>
+                  <section
+                    className="restaurant-order-payment-instructions"
+                    aria-label="Moyens de paiement"
+                  >
+                    <strong>Moyens de paiement</strong>
+                    {site.paymentAccounts.length > 0 ? (
+                      <ul>
+                        {site.paymentAccounts.map((account) => (
+                          <li key={account.id}>
+                            {paymentOperatorLabels[account.operator]} : {account.number}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p>
+                        Les coordonnées de paiement ne sont pas encore configurées.
+                        Contactez l’établissement pour convenir du règlement.
+                      </p>
+                    )}
+                    <p>
+                      Le paiement se fait directement auprès de l’établissement.
+                      Aucun paiement n’est traité sur ce site.
+                    </p>
+                  </section>
                   <label className="restaurant-delivery-option">
                     <input
                       name="delivery"

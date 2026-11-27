@@ -581,14 +581,13 @@ function HomePage() {
             <span className="eyebrow">Leurs mots, leur expérience</span>
             <h2 id="testimonials-title">Ils ont séjourné chez nous</h2>
             <p>
-              Les avis défilent en continu. Survolez la bande ou placez-y le
-              focus pour faire une pause.
+              Découvrez les impressions partagées par les visiteurs de Keur Ana-Fi.
             </p>
           </div>
           <div
             className="testimonials-marquee"
             role="region"
-            aria-label="Avis des visiteurs en défilement continu. Placez le focus pour mettre en pause."
+            aria-label="Commentaires des visiteurs en défilement continu. Placez le focus pour mettre en pause."
             tabIndex={0}
           >
             <div className="testimonials-track">
@@ -603,12 +602,16 @@ function HomePage() {
                       className={`testimonial-card testimonial-card-${(index % 4) + 1}`}
                       key={`${review.name}-${index}-${isDuplicate ? "copy" : "original"}`}
                     >
-                      <blockquote>{review.quote}</blockquote>
-                      <figcaption>
+                      <span className="testimonial-context">Commentaire client</span>
+                      <div className="testimonial-comment">
                         <span className="testimonial-avatar" aria-hidden="true">
                           {review.name.charAt(0)}
                         </span>
-                        <span className="testimonial-author">{review.name}</span>
+                        <blockquote>{review.quote}</blockquote>
+                      </div>
+                      <figcaption>
+                        <cite className="testimonial-author">{review.name}</cite>
+                        <span className="testimonial-visitor-label">Visiteur</span>
                       </figcaption>
                     </figure>
                   ))}

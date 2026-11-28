@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CalendarDays, Download, Minus, Plus, X } from "lucide-react";
 import type { Accommodation } from "../data/accommodations";
+import {
+  businessContactDetails,
+  getBusinessPhoneNumbers,
+} from "../data/site";
 import { useSiteContent } from "../data/SiteContentContext";
 import ReservationDatePicker from "./ReservationDatePicker";
 import { getErrorMessage } from "../lib/errorMessage";
@@ -51,7 +55,7 @@ async function downloadReservationReceiptImage(
     name: string;
     subtitle: string;
     address: string;
-    phone: string;
+    phones: string[];
     email: string;
   },
 ) {
@@ -121,9 +125,11 @@ async function downloadReservationReceiptImage(
   addText(`Total estimé : ${formatPrice(receipt.total)}`, "bold 24px Arial, sans-serif", "#123d32", 34, 12);
   addRule();
   addText("Coordonnées de Keur Ana-Fi", "bold 21px Arial, sans-serif", "#214638", 30, 4);
-  if (business.address) addText(business.address, "18px Arial, sans-serif", "#555d54");
-  if (business.phone) addText(`Téléphone : ${business.phone}`, "18px Arial, sans-serif", "#555d54");
-  if (business.email) addText(business.email, "18px Arial, sans-serif", "#555d54");
+  addText(business.address, "18px Arial, sans-serif", "#555d54");
+  if (business.phones.length > 0) {
+    addText(`Téléphone : ${business.phones.join(" · ")}`, "18px Arial, sans-serif", "#555d54");
+  }
+  addText(business.email, "18px Arial, sans-serif", "#555d54");
   canvas.height = Math.ceil(y + padding);
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Impossible de préparer l’image du reçu.");
@@ -391,14 +397,15 @@ export default function ReservationModal({
                   <strong>{formatPrice(reservationReceipt.total)}</strong>
                 </p>
               </section>
-              {(content.site.address || content.site.phoneNumber || content.site.email) && (
-                <footer>
-                  <h4>Coordonnées de Keur Ana-Fi</h4>
-                  {content.site.address && <p>{content.site.address}</p>}
-                  {content.site.phoneNumber && <p>Téléphone : {content.site.phoneNumber}</p>}
-                  {content.site.email && <p>{content.site.email}</p>}
-                </footer>
-              )}
+              <footer>
+                <h4>Coordonnées de Keur Ana-Fi</h4>
+                <p>{content.site.address.trim() || businessContactDetails.address}</p>
+                <p>
+                  Téléphone :{" "}
+                  {getBusinessPhoneNumbers(content.site.phoneNumber).join(" · ")}
+                </p>
+                <p>{content.site.email.trim() || businessContactDetails.email}</p>
+              </footer>
             </article>
             <div className="reservation-confirmation-actions">
               <button
@@ -412,9 +419,11 @@ export default function ReservationModal({
                     await downloadReservationReceiptImage(reservationReceipt, {
                       name: content.site.name,
                       subtitle: content.site.subtitle,
-                      address: content.site.address || content.site.location,
-                      phone: content.site.phoneNumber,
-                      email: content.site.email,
+                      address:
+                        content.site.address.trim() || businessContactDetails.address,
+                      phones: getBusinessPhoneNumbers(content.site.phoneNumber),
+                      email:
+                        content.site.email.trim() || businessContactDetails.email,
                     });
                   } catch (downloadError) {
                     console.error("Échec du téléchargement du reçu de réservation.", downloadError);

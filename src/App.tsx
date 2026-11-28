@@ -10,7 +10,6 @@ import {
   Mail,
   MapPin,
   Phone,
-  Sparkles,
   UtensilsCrossed,
 } from "lucide-react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -370,19 +369,6 @@ function HomePage() {
           </div>
         </section>
 
-        <div className="home-marquee" aria-hidden="true">
-          <div className="home-marquee-track" aria-hidden="true">
-            {Array.from({ length: 2 }, (_, index) => (
-              <span className="home-marquee-group" key={index}>
-                <span>Séjourner</span><Sparkles size={14} />
-                <span>Se retrouver</span><Sparkles size={14} />
-                <span>Explorer Sokone</span><Sparkles size={14} />
-                <span>Vivre le Sine-Saloum</span><Sparkles size={14} />
-              </span>
-            ))}
-          </div>
-        </div>
-
         <section className="welcome section-pad" id="bienvenue">
           {welcomeSitePhoto && (
             <div className="welcome-photo-wrap" data-home-reveal="curtain">
@@ -400,16 +386,9 @@ function HomePage() {
             </div>
           )}
           <div className="welcome-copy" data-home-reveal="words" data-home-reveal-delay="1">
-            <span className="eyebrow">L’esprit de la maison</span>
+            <span className="eyebrow">Keur Ana-Fi · Sokone</span>
             <h2>{homeContent.welcomeTitle}</h2>
             <p>{homeContent.welcomeDescription}</p>
-            <p className="welcome-extra">
-              Ici, l’hospitalité, les moments partagés et la découverte du
-              territoire composent une escale à votre rythme.
-            </p>
-            <Link className="text-link" to="/contact">
-              Parlons de votre séjour <ArrowRight size={16} />
-            </Link>
           </div>
         </section>
 
@@ -422,12 +401,8 @@ function HomePage() {
           <div className="home-experiences-heading" data-home-reveal="words">
             <span className="eyebrow">Vivre Keur Ana-Fi</span>
             <h2 id="experiences-title">
-              Une même adresse, plusieurs façons d’en profiter
+              La maison, la table et le territoire
             </h2>
-            <p>
-              Faites de la maison votre point de départ pour vous reposer,
-              partager un bon moment et découvrir Sokone.
-            </p>
           </div>
           <div className="home-experiences-grid">
             <Link
@@ -445,11 +420,10 @@ function HomePage() {
                 <span className="eyebrow">Faire une pause</span>
                 <h3>L’hébergement</h3>
                 <p>
-                  Un lieu où poser ses valises et prendre le temps de profiter
-                  de son séjour.
+                  Des chambres pour poser vos valises et vous reposer.
                 </p>
                 <span className="home-experience-link">
-                  Découvrir <ArrowUpRight size={17} aria-hidden="true" />
+                  Voir les chambres <ArrowUpRight size={17} aria-hidden="true" />
                 </span>
               </div>
             </Link>
@@ -469,11 +443,10 @@ function HomePage() {
                 <span className="eyebrow">Se retrouver</span>
                 <h3>Le restaurant &amp; bar</h3>
                 <p>
-                  Une invitation à se retrouver autour de la table et à
-                  prolonger les bons moments.
+                  Une cuisine à partager, dans une ambiance conviviale.
                 </p>
                 <span className="home-experience-link">
-                  Découvrir <ArrowUpRight size={17} aria-hidden="true" />
+                  Découvrir la carte <ArrowUpRight size={17} aria-hidden="true" />
                 </span>
               </div>
             </Link>
@@ -493,8 +466,7 @@ function HomePage() {
                 <span className="eyebrow">Changer de rythme</span>
                 <h3>Sokone &amp; les bolongs</h3>
                 <p>
-                  Laissez-vous porter par les paysages et l’atmosphère du
-                  Sine-Saloum.
+                  Partez à la découverte des bolongs et de Sokone.
                 </p>
                 <span className="home-experience-link">
                   Parcourir la galerie <ArrowUpRight size={17} aria-hidden="true" />
@@ -525,12 +497,8 @@ function HomePage() {
             <span className="eyebrow">Le temps de souffler</span>
             <h2>{homeContent.stayTitle}</h2>
             <p>{homeContent.stayDescription}</p>
-            <p>
-              Retrouvez une atmosphère accueillante, puis partez à la rencontre
-              de Sokone et de ses environs.
-            </p>
-            <Link className="text-link" to="/hebergement">
-              Découvrir l’hébergement <ArrowRight size={16} />
+            <Link className="button button-primary home-section-cta" to="/hebergement">
+              Voir nos chambres <ArrowRight size={16} />
             </Link>
           </div>
         </section>
@@ -539,16 +507,9 @@ function HomePage() {
           <div className="home-feature-copy" data-home-reveal="flip">
             <span className="eyebrow">Les plaisirs de la table</span>
             <h2>{homeContent.restaurantTitle}</h2>
-            <p>
-              Un espace pour se retrouver, partager un repas et profiter de
-              l’ambiance de la maison.
-            </p>
-            <p>
-              Découvrez l’univers du restaurant et du bar, au rythme de votre
-              séjour.
-            </p>
-            <Link className="text-link" to="/restaurant">
-              Explorer le restaurant <ArrowRight size={16} />
+            <p>{homeContent.restaurantDescription}</p>
+            <Link className="button button-primary home-section-cta" to="/restaurant">
+              Consulter la carte <ArrowRight size={16} />
             </Link>
           </div>
           {galleryRestaurantPhoto && (
@@ -580,9 +541,6 @@ function HomePage() {
           <div className="testimonials-heading" data-home-reveal="words">
             <span className="eyebrow">Leurs mots, leur expérience</span>
             <h2 id="testimonials-title">Ils ont séjourné chez nous</h2>
-            <p>
-              Découvrez les impressions partagées par les visiteurs de Keur Ana-Fi.
-            </p>
           </div>
           <div
             className="testimonials-marquee"
@@ -631,8 +589,8 @@ function HomePage() {
               <h2>{homeContent.eventsTitle}</h2>
               <p>
                 {content.events.length > 0
-                  ? "Retrouvez les rendez-vous et temps forts annoncés par Keur Ana-Fi."
-                  : "Découvrez les événements et les temps forts de Keur Ana-Fi."}
+                  ? homeContent.eventsDescription
+                  : "La programmation est en préparation. Revenez bientôt."}
               </p>
             </div>
             <Link
@@ -651,7 +609,7 @@ function HomePage() {
             <SectionHeading
               eyebrow="Un territoire à découvrir"
               title={homeContent.galleryTitle}
-              description="Parcourez les images partagées par Keur Ana-Fi et laissez-vous inspirer par le Sine-Saloum."
+              description={homeContent.galleryDescription}
             />
           </div>
           {galleryPhotos.length ? (
@@ -682,6 +640,11 @@ function HomePage() {
               Les photos publiées dans la Galerie apparaîtront ici.
             </p>
           )}
+          <div className="home-gallery-action">
+            <Link className="button button-outline" to="/galerie">
+              Voir toute la galerie <ArrowRight size={16} />
+            </Link>
+          </div>
         </section>
 
         <section
@@ -708,12 +671,8 @@ function HomePage() {
           data-home-reveal="visit-panel"
         >
           <div className="visit-heading" data-home-reveal="words">
-            <span className="eyebrow">Préparer votre venue</span>
-            <h2>Retrouvez la Maison des Bolongs à Sokone</h2>
-            <p>
-              Pour une question sur l’hébergement, le restaurant ou une
-              réservation, l’équipe de {site.name} vous répond directement.
-            </p>
+            <span className="eyebrow">Informations pratiques</span>
+            <h2>Venir à la Maison des Bolongs</h2>
           </div>
           <div className="visit-cards">
             <article className="visit-card visit-location-card" data-home-reveal="review">
@@ -725,7 +684,7 @@ function HomePage() {
               <p>{address}</p>
               <p className="visit-region">{site.location}</p>
               <a
-                className="visit-link"
+                className="visit-link button button-outline"
                 href={mapUrl}
                 target="_blank"
                 rel="noreferrer"
@@ -753,10 +712,7 @@ function HomePage() {
                   ))}
                 </ul>
               ) : (
-                <p>
-                  Contactez notre équipe pour organiser votre venue et obtenir
-                  les informations pratiques.
-                </p>
+                <p>Notre équipe est joignable par téléphone ou par e-mail.</p>
               )}
               {site.phoneNumber && (
                 <a
@@ -771,7 +727,7 @@ function HomePage() {
                 <Mail size={15} aria-hidden="true" />
                 {email}
               </a>
-              <Link className="visit-link" to="/contact">
+              <Link className="visit-link button button-outline" to="/contact">
                 Envoyer un message <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </article>

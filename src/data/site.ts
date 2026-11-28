@@ -21,6 +21,25 @@ export type PaymentAccount = {
   number: string;
 };
 
+export const businessContactDetails = {
+  address: "Quartier Médine, Sokone, Sénégal",
+  email: "annifadione@gmail.com",
+  phoneNumbers: [
+    { display: "33 948 30 11", href: "tel:+221339483011" },
+    { display: "77 905 51 67", href: "tel:+221779055167" },
+    { display: "77 364 64 19", href: "tel:+221773646419" },
+  ],
+};
+
+export function getBusinessPhoneNumbers(configuredPhone: string) {
+  return [
+    ...new Set([
+      configuredPhone.trim(),
+      ...businessContactDetails.phoneNumbers.map(({ display }) => display),
+    ].filter(Boolean)),
+  ];
+}
+
 export const site: SiteSettings = {
   name: "Keur Ana-Fi",
   subtitle: "Maison des Bolongs",

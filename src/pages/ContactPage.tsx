@@ -14,6 +14,7 @@ import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
 import { z } from "zod";
 import ClientPageHero from "../components/ClientPageHero";
+import { businessContactDetails } from "../data/site";
 import { useSiteContent } from "../data/SiteContentContext";
 import useClientPageReveal from "../hooks/useClientPageReveal";
 import { supabase } from "../lib/supabase";
@@ -43,13 +44,6 @@ const contactSchema = z.object({
 });
 
 type ContactFormValues = z.infer<typeof contactSchema>;
-
-const contactPhoneNumbers = [
-  { display: "33 948 30 11", href: "tel:+221339483011" },
-  { display: "77 905 51 67", href: "tel:+221779055167" },
-  { display: "77 364 64 19", href: "tel:+221773646419" },
-];
-const contactEmail = "annifadione@gmail.com";
 
 function mapsUrl(site: {
   coordinates: { latitude: number; longitude: number } | null;
@@ -172,7 +166,7 @@ export default function ContactPage() {
         data-client-reveal="section"
       >
         <div className="contact-details-grid">
-          {contactPhoneNumbers.map(({ display, href }) => (
+          {businessContactDetails.phoneNumbers.map(({ display, href }) => (
             <a
               className="contact-detail"
               data-client-reveal="card"
@@ -192,14 +186,14 @@ export default function ContactPage() {
           <a
             className="contact-detail"
             data-client-reveal="card"
-            href={`mailto:${contactEmail}`}
+            href={`mailto:${businessContactDetails.email}`}
           >
             <span className="contact-detail-icon">
               <Mail size={20} />
             </span>
             <span>
               <strong>E-mail</strong>
-              <small>{contactEmail}</small>
+              <small>{businessContactDetails.email}</small>
             </span>
             <ArrowRight className="contact-detail-arrow" size={16} />
           </a>

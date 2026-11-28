@@ -8,8 +8,10 @@ import {
   CalendarDays,
   Camera,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Clock3,
   Eye,
   EyeOff,
@@ -26,6 +28,7 @@ import {
   ShieldCheck,
   TrendingUp,
   Trash2,
+  Upload,
   UtensilsCrossed,
   X,
 } from "lucide-react";
@@ -57,6 +60,12 @@ type ReservationStatus =
   | "completed"
   | "rejected"
   | "cancelled";
+
+type RoomPhotoDraft = {
+  id: string;
+  previewUrl: string;
+  file?: File;
+};
 
 function AdminRoomPhotoCarousel({
   roomName,
@@ -545,11 +554,55 @@ function formatPrice(value: number) {
   return `${new Intl.NumberFormat("fr-FR").format(value)} FCFA`;
 }
 
-function matchesReservationSearch(reservation: Reservation, query: string) {
-  const search = query.trim().toLocaleLowerCase("fr");
-  if (!search) return true;
+function normalizeSearchText(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("fr")
+    .trim();
+}
 
-  const searchable = [
+function getSearchMatchScore(value: string, query: string) {
+  const search = normalizeSearchText(query);
+  const normalizedValue = normalizeSearchText(value);
+  if (!search || normalizedValue === search) return 0;
+  if (normalizedValue.startsWith(search)) return 1;
+  return normalizedValue.includes(search) ? 2 : null;
+}
+
+function rankSearchResults<T>(
+  items: T[],
+  query: string,
+  getSearchableValues: (item: T) => string[],
+  getAdditionalScore?: (item: T, query: string) => number | null,
+) {
+  if (!query.trim()) return items;
+
+  return items
+    .map((item, index) => {
+      let score: number | null = null;
+      for (const value of getSearchableValues(item)) {
+        const valueScore = getSearchMatchScore(value, query);
+        if (valueScore !== null && (score === null || valueScore < score)) {
+          score = valueScore;
+        }
+      }
+      const additionalScore = getAdditionalScore?.(item, query) ?? null;
+      if (additionalScore !== null && (score === null || additionalScore < score)) {
+        score = additionalScore;
+      }
+      return { item, index, score };
+    })
+    .filter(
+      (result): result is { item: T; index: number; score: number } =>
+        result.score !== null,
+    )
+    .sort((left, right) => left.score - right.score || left.index - right.index)
+    .map(({ item }) => item);
+}
+
+function getReservationSearchValues(reservation: Reservation) {
+  return [
     getReservationReference(reservation.id),
     reservation.id,
     reservation.name,
@@ -558,10 +611,7 @@ function matchesReservationSearch(reservation: Reservation, query: string) {
     reservation.message,
     reservation.arrival,
     reservation.departure,
-  ]
-    .join(" ")
-    .toLocaleLowerCase("fr");
-  return searchable.includes(search);
+  ];
 }
 
 function toDateTimeLocal(value: string) {
@@ -757,6 +807,7 @@ export default function AdminPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [currentAdminUserId, setCurrentAdminUserId] = useState<string | null>(null);
+  const checkedAdminUserIdRef = useRef<string | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [authError, setAuthError] = useState("");
@@ -867,23 +918,30 @@ export default function AdminPage() {
   const [isLoadingInbox, setIsLoadingInbox] = useState(false);
   const inboxInitialLoadAttemptedRef = useRef(false);
   const realtimeRefreshTimeoutRef = useRef<number | null>(null);
+  const [notificationSoundError, setNotificationSoundError] = useState("");
+  const [notificationRealtimeError, setNotificationRealtimeError] = useState("");
+  const notificationAudioRef = useRef<HTMLAudioElement | null>(null);
   const [isSavingContent, setIsSavingContent] = useState(false);
   const [contentError, setContentError] = useState("");
   const [contentMessage, setContentMessage] = useState("");
   const [showDishForm, setShowDishForm] = useState(false);
   const [editingDish, setEditingDish] = useState<MenuItem | null>(null);
   const [isSavingDish, setIsSavingDish] = useState(false);
+  const [selectedDishImageName, setSelectedDishImageName] = useState("");
   const [showPhotoForm, setShowPhotoForm] = useState(false);
+  const [selectedPhotoImageName, setSelectedPhotoImageName] = useState("");
   const [replacingGalleryPhotoId, setReplacingGalleryPhotoId] = useState<string | null>(null);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [showEventForm, setShowEventForm] = useState(false);
   const [isSavingEvent, setIsSavingEvent] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem & { id?: string } | null>(null);
+  const [selectedEventImageName, setSelectedEventImageName] = useState("");
   const [showRoomForm, setShowRoomForm] = useState(false);
   const roomFormPanelRef = useRef<HTMLElement | null>(null);
   const [editingRoom, setEditingRoom] = useState<(typeof content.accommodations)[number] | null>(null);
-  const [roomImages, setRoomImages] = useState<string[]>([]);
-  const [selectedRoomPhotos, setSelectedRoomPhotos] = useState<File[]>([]);
+  const [roomPhotoItems, setRoomPhotoItems] = useState<RoomPhotoDraft[]>([]);
+  const [draggedRoomPhotoId, setDraggedRoomPhotoId] = useState<string | null>(null);
+  const roomPhotoObjectUrlsRef = useRef(new Set<string>());
   const [selectedRoomAmenities, setSelectedRoomAmenities] = useState<string[]>([]);
   const [roomAmenitySearch, setRoomAmenitySearch] = useState("");
   const [roomError, setRoomError] = useState("");
@@ -892,6 +950,7 @@ export default function AdminPage() {
     Set<string>
   >(() => new Set());
   const [newAmenity, setNewAmenity] = useState("");
+  const [amenityListSearch, setAmenityListSearch] = useState("");
   const [amenityError, setAmenityError] = useState("");
   const [isSavingAmenity, setIsSavingAmenity] = useState(false);
   const [paymentNumber, setPaymentNumber] = useState("");
@@ -930,16 +989,62 @@ export default function AdminPage() {
     return () => window.cancelAnimationFrame(frame);
   }, [activePage, showRoomForm]);
 
+  useEffect(
+    () => () => {
+      roomPhotoObjectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      roomPhotoObjectUrlsRef.current.clear();
+    },
+    [],
+  );
+
   useEffect(() => {
     reservationsRef.current = reservations;
   }, [reservations]);
+
+  function createRoomPhotoDraft(file: File): RoomPhotoDraft {
+    const previewUrl = URL.createObjectURL(file);
+    roomPhotoObjectUrlsRef.current.add(previewUrl);
+    return { id: crypto.randomUUID(), previewUrl, file };
+  }
+
+  function revokeRoomPhotoDraft(photo: RoomPhotoDraft) {
+    if (photo.file && roomPhotoObjectUrlsRef.current.delete(photo.previewUrl)) {
+      URL.revokeObjectURL(photo.previewUrl);
+    }
+  }
+
+  function clearRoomPhotoDrafts() {
+    roomPhotoItems.forEach(revokeRoomPhotoDraft);
+    setRoomPhotoItems([]);
+    setDraggedRoomPhotoId(null);
+  }
+
+  function selectRoomPhotos(files: FileList | null) {
+    const existingPhotos = roomPhotoItems.filter((photo) => !photo.file);
+    roomPhotoItems.filter((photo) => photo.file).forEach(revokeRoomPhotoDraft);
+    const selectedPhotos = Array.from(files ?? []).map(createRoomPhotoDraft);
+    setRoomPhotoItems([...existingPhotos, ...selectedPhotos]);
+  }
+
+  function moveRoomPhoto(photoId: string, targetIndex: number) {
+    setRoomPhotoItems((current) => {
+      const sourceIndex = current.findIndex((photo) => photo.id === photoId);
+      if (sourceIndex < 0 || targetIndex < 0 || targetIndex >= current.length) {
+        return current;
+      }
+
+      const next = [...current];
+      const [photo] = next.splice(sourceIndex, 1);
+      next.splice(targetIndex, 0, photo);
+      return next;
+    });
+  }
 
   function closeRoomForm() {
     if (isSavingRoom) return;
     setShowRoomForm(false);
     setEditingRoom(null);
-    setRoomImages([]);
-    setSelectedRoomPhotos([]);
+    clearRoomPhotoDrafts();
     setSelectedRoomAmenities([]);
     setRoomAmenitySearch("");
     setRoomError("");
@@ -1221,6 +1326,7 @@ export default function AdminPage() {
     async function checkAdmin(userId: string | undefined) {
       if (!userId || !supabase) {
         if (active) {
+          checkedAdminUserIdRef.current = null;
           setIsAdmin(false);
           setIsSuperAdmin(false);
           setCurrentAdminUserId(null);
@@ -1229,7 +1335,8 @@ export default function AdminPage() {
         return;
       }
 
-      setIsCheckingAuth(true);
+      const shouldShowLoading = checkedAdminUserIdRef.current !== userId;
+      if (shouldShowLoading) setIsCheckingAuth(true);
       const { data, error } = await supabase
         .from("admin_users")
         .select("user_id, role, is_suspended")
@@ -1258,8 +1365,9 @@ export default function AdminPage() {
         setIsAdmin(true);
         setIsSuperAdmin(data.role === "super_admin");
         setCurrentAdminUserId(userId);
+        checkedAdminUserIdRef.current = userId;
       }
-      setIsCheckingAuth(false);
+      if (shouldShowLoading) setIsCheckingAuth(false);
     }
 
     void supabase.auth.getSession().then(({ data, error }) => {
@@ -1273,12 +1381,28 @@ export default function AdminPage() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user.id === checkedAdminUserIdRef.current) return;
       void checkAdmin(session?.user.id);
     });
     return () => {
       active = false;
       subscription.unsubscribe();
     };
+  }, []);
+
+  const playNewItemNotification = useCallback(() => {
+    const audio = notificationAudioRef.current;
+    if (!audio) return;
+    try {
+      if (audio.readyState > 0) audio.currentTime = 0;
+      void audio.play().catch((error) => {
+        console.error("Impossible de jouer le son de notification.", error);
+        setNotificationSoundError("Le son de notification n’a pas pu être joué.");
+      });
+    } catch (error) {
+      console.error("Impossible de jouer le son de notification.", error);
+      setNotificationSoundError("Le son de notification n’a pas pu être joué.");
+    }
   }, []);
 
   const loadData = useCallback(async () => {
@@ -1421,6 +1545,80 @@ export default function AdminPage() {
     },
     [],
   );
+
+  useEffect(() => {
+    const audio = new Audio("/sounds/new-order.mp3");
+    audio.preload = "auto";
+    audio.volume = 1;
+    notificationAudioRef.current = audio;
+    let audioContext: AudioContext | null = null;
+    try {
+      audioContext = new window.AudioContext();
+      const source = audioContext.createMediaElementSource(audio);
+      const gain = audioContext.createGain();
+      const compressor = audioContext.createDynamicsCompressor();
+      gain.gain.value = 4;
+      compressor.threshold.value = -2;
+      compressor.knee.value = 0;
+      compressor.ratio.value = 20;
+      compressor.attack.value = 0.003;
+      compressor.release.value = 0.2;
+      source.connect(gain);
+      gain.connect(compressor);
+      compressor.connect(audioContext.destination);
+    } catch (error) {
+      console.error("Impossible d’amplifier le son de notification.", error);
+      setNotificationSoundError("L’amplification audio n’est pas disponible sur ce navigateur.");
+    }
+    let active = true;
+    let unlocking = false;
+    let unlockAudio = () => {};
+    const removeUnlockListeners = () => {
+      window.removeEventListener("pointerdown", unlockAudio, true);
+      window.removeEventListener("keydown", unlockAudio, true);
+    };
+    unlockAudio = () => {
+      if (unlocking) return;
+      unlocking = true;
+      audio.muted = true;
+      const audioReady = audio.play();
+      const contextReady = audioContext?.resume() ?? Promise.resolve();
+      void Promise.all([audioReady, contextReady])
+        .then(() => {
+          audio.pause();
+          audio.currentTime = 0;
+          audio.muted = false;
+          unlocking = false;
+          if (!active) return;
+          setNotificationSoundError("");
+          removeUnlockListeners();
+        })
+        .catch((error) => {
+          audio.muted = false;
+          unlocking = false;
+          if (!active) return;
+          console.error("Impossible d’autoriser le son de notification.", error);
+          setNotificationSoundError(
+            "Le navigateur n’a pas pu autoriser le son des notifications.",
+          );
+        });
+    };
+    window.addEventListener("pointerdown", unlockAudio, true);
+    window.addEventListener("keydown", unlockAudio, true);
+    return () => {
+      active = false;
+      removeUnlockListeners();
+      if (notificationAudioRef.current === audio) notificationAudioRef.current = null;
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      if (audioContext && audioContext.state !== "closed") {
+        void audioContext.close().catch((error) =>
+          console.error("Impossible de fermer le contexte audio de notification.", error),
+        );
+      }
+    };
+  }, []);
 
   const loadDebtRecords = useCallback(async () => {
     if (!supabase || !isAdmin) return;
@@ -1571,6 +1769,44 @@ export default function AdminPage() {
       void client.removeChannel(channel);
     };
   }, [isAdmin, scheduleRealtimeDataRefresh]);
+
+  useEffect(() => {
+    if (!supabase || !isAdmin) return;
+    const client = supabase;
+    const handleNewRecord = () => {
+      playNewItemNotification();
+      scheduleRealtimeDataRefresh();
+    };
+    const channel = client
+      .channel("admin-new-item-notifications")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "reservation_requests" },
+        handleNewRecord,
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "restaurant_orders" },
+        handleNewRecord,
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "contact_messages" },
+        handleNewRecord,
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          setNotificationRealtimeError("");
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          setNotificationRealtimeError(
+            "Les notifications en temps réel sont indisponibles. Vérifiez la publication Supabase Realtime.",
+          );
+        }
+      });
+    return () => {
+      void client.removeChannel(channel);
+    };
+  }, [isAdmin, playNewItemNotification, scheduleRealtimeDataRefresh]);
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -2217,6 +2453,7 @@ export default function AdminPage() {
         }
       }
       if (saved) {
+        setSelectedDishImageName("");
         setShowDishForm(false);
         setEditingDish(null);
       }
@@ -2325,6 +2562,7 @@ export default function AdminPage() {
             content.clientGalleryPhotoIds ?? clientGalleryPhotoIds,
         });
         setContentMessage("Image ajoutée à la galerie.");
+        setSelectedPhotoImageName("");
         setShowPhotoForm(false);
       } finally {
         setIsSavingContent(false);
@@ -2551,6 +2789,7 @@ export default function AdminPage() {
     if (await saveContent("events", next)) {
       setShowEventForm(false);
       setEditingEvent(null);
+      setSelectedEventImageName("");
     } else if (uploadedImagePath && supabase) {
       const { error: cleanupError } = await supabase.storage
         .from("accommodation-photos")
@@ -2583,9 +2822,10 @@ export default function AdminPage() {
     const form = event.currentTarget;
     const data = new FormData(form);
     const roomId = editingRoom?.id ?? crypto.randomUUID();
-    const selectedPhotos = Array.from(data.getAll("photos")).filter(
-      (entry): entry is File => entry instanceof File && entry.size > 0,
+    const selectedPhotoItems = roomPhotoItems.filter(
+      (photo): photo is RoomPhotoDraft & { file: File } => Boolean(photo.file),
     );
+    const selectedPhotos = selectedPhotoItems.map((photo) => photo.file);
     const uploadedPaths: string[] = [];
     let phase = "validation des informations";
     let roomSaved = false;
@@ -2622,8 +2862,18 @@ export default function AdminPage() {
       }
 
       const name = String(data.get("name") ?? "").trim();
-      const imageAlt = String(data.get("image_alt") ?? "").trim();
-      const images = [...roomImages, ...uploadedUrls];
+      const imageAlt =
+        editingRoom?.imageAlt.trim() || `Photo de ${name || "la chambre"}`;
+      let uploadedPhotoIndex = 0;
+      const images = roomPhotoItems.map((photo) => {
+        if (!photo.file) return photo.previewUrl;
+        const uploadedUrl = uploadedUrls[uploadedPhotoIndex];
+        if (!uploadedUrl) {
+          throw new Error("Impossible de retrouver une photo téléversée.");
+        }
+        uploadedPhotoIndex += 1;
+        return uploadedUrl;
+      });
       if (!images.length) {
         throw new Error("Ajoutez au moins une photo à la chambre.");
       }
@@ -2678,8 +2928,7 @@ export default function AdminPage() {
       await loadAccommodationData();
       setShowRoomForm(false);
       setEditingRoom(null);
-      setRoomImages([]);
-      setSelectedRoomPhotos([]);
+      clearRoomPhotoDrafts();
       setSelectedRoomAmenities([]);
       setRoomAmenitySearch("");
     } catch (error) {
@@ -3739,20 +3988,24 @@ export default function AdminPage() {
   );
   const newOrderCount = orders.filter((item) => item.status === "new").length;
   const newContactCount = contacts.filter((item) => item.status === "new").length;
-  const filteredReservations = reservations.filter((reservation) => {
-    const matchesStatus =
-      reservationStatusFilter === "all" ||
-      reservation.status === reservationStatusFilter;
-    return (
-      reservation.status !== "completed" &&
-      reservation.status !== "cancelled" &&
-      matchesStatus &&
-      matchesReservationSearch(reservation, reservationSearch)
-    );
-  });
-  const filteredCompletedReservationHistory = completedReservationHistory.filter(
-    (reservation) =>
-      matchesReservationSearch(reservation, reservationHistorySearch),
+  const filteredReservations = rankSearchResults(
+    reservations.filter((reservation) => {
+      const matchesStatus =
+        reservationStatusFilter === "all" ||
+        reservation.status === reservationStatusFilter;
+      return (
+        reservation.status !== "completed" &&
+        reservation.status !== "cancelled" &&
+        matchesStatus
+      );
+    }),
+    reservationSearch,
+    getReservationSearchValues,
+  );
+  const filteredCompletedReservationHistory = rankSearchResults(
+    completedReservationHistory,
+    reservationHistorySearch,
+    getReservationSearchValues,
   );
   const roomAmenityOptions = Array.from(
     new Set([
@@ -3760,10 +4013,15 @@ export default function AdminPage() {
       ...(editingRoom?.amenities ?? []),
     ]),
   );
-  const filteredRoomAmenityOptions = roomAmenityOptions.filter((amenity) =>
-    amenity
-      .toLocaleLowerCase("fr")
-      .includes(roomAmenitySearch.trim().toLocaleLowerCase("fr")),
+  const filteredRoomAmenityOptions = rankSearchResults(
+    roomAmenityOptions,
+    roomAmenitySearch,
+    (amenity) => [amenity],
+  );
+  const filteredAmenityList = rankSearchResults(
+    content.amenityOptions,
+    amenityListSearch,
+    (amenity) => [amenity],
   );
   const activeRestaurantPage = restaurantCategoryPages.find(
     (page) => page.key === activePage,
@@ -3786,30 +4044,32 @@ export default function AdminPage() {
       (left, right) =>
         new Date(right.ends_at).getTime() - new Date(left.ends_at).getTime(),
     );
-  const pendingArrivals = reservations
-    .filter(
-      (reservation) =>
-        reservation.status === "confirmed" &&
-        matchesReservationSearch(reservation, checkinSearch),
-    )
-    .sort((left, right) =>
-      left.arrival.localeCompare(right.arrival) ||
-      (left.approved_checkin_time ?? left.estimated_arrival_time ?? "14:00").localeCompare(
-        right.approved_checkin_time ?? right.estimated_arrival_time ?? "14:00",
+  const pendingArrivals = rankSearchResults(
+    reservations
+      .filter((reservation) => reservation.status === "confirmed")
+      .sort(
+        (left, right) =>
+          left.arrival.localeCompare(right.arrival) ||
+          (left.approved_checkin_time ?? left.estimated_arrival_time ?? "14:00").localeCompare(
+            right.approved_checkin_time ?? right.estimated_arrival_time ?? "14:00",
+          ),
       ),
-    );
-  const pendingDepartures = reservations
-    .filter(
-      (reservation) =>
-        reservation.status === "in_progress" &&
-        matchesReservationSearch(reservation, checkinSearch),
-    )
-    .sort((left, right) =>
-      left.departure.localeCompare(right.departure) ||
-      (left.approved_checkout_time ?? "12:00").localeCompare(
-        right.approved_checkout_time ?? "12:00",
+    checkinSearch,
+    getReservationSearchValues,
+  );
+  const pendingDepartures = rankSearchResults(
+    reservations
+      .filter((reservation) => reservation.status === "in_progress")
+      .sort(
+        (left, right) =>
+          left.departure.localeCompare(right.departure) ||
+          (left.approved_checkout_time ?? "12:00").localeCompare(
+            right.approved_checkout_time ?? "12:00",
+          ),
       ),
-    );
+    checkinSearch,
+    getReservationSearchValues,
+  );
   const isHistoryRangeValid =
     Boolean(historyStartDate) &&
     Boolean(historyEndDate) &&
@@ -3913,37 +4173,40 @@ export default function AdminPage() {
     (order) => order.status === "completed" || order.status === "cancelled",
   );
   const orderHistorySearchTerm = orderHistorySearch.trim().toLocaleLowerCase("fr");
-  const filteredOrderHistory = orderHistory.filter((order) =>
-    [
+  const filteredOrderHistory = rankSearchResults(
+    orderHistory,
+    orderHistorySearch,
+    (order) => [
       order.name,
       order.phone,
       order.id,
       order.id.slice(0, 8),
       ...order.items.map((item) => item.name),
-    ].some((value) => value.toLocaleLowerCase("fr").includes(orderHistorySearchTerm)),
+    ],
   );
   const activeOrders = orders.filter(
     (order) => order.status !== "completed" && order.status !== "cancelled",
   );
   const newContactMessages = contacts.filter((message) => message.status !== "handled");
   const handledContactMessages = contacts.filter((message) => message.status === "handled");
-  const searchTerm = orderSearch.trim().toLocaleLowerCase();
-  const searchDigits = searchTerm.replace(/\D/g, "");
-  const displayedOrders = activeOrders.filter((order) => {
-    const matchesStatus = orderStatusFilter === "all" || order.status === orderStatusFilter;
-    const reference = order.id.slice(0, 8).toLocaleLowerCase();
-    const fullId = order.id.toLocaleLowerCase();
-    const phoneDigits = order.phone.replace(/\D/g, "");
-    const matchesSearch =
-      !searchTerm ||
-      reference.includes(searchTerm) ||
-      fullId.includes(searchTerm) ||
-      order.name.toLocaleLowerCase().includes(searchTerm) ||
-      order.phone.toLocaleLowerCase().includes(searchTerm) ||
-      order.items.some((item) => item.name.toLocaleLowerCase().includes(searchTerm)) ||
-      (searchDigits.length > 0 && phoneDigits.includes(searchDigits));
-    return matchesStatus && matchesSearch;
-  });
+  const displayedOrders = rankSearchResults(
+    activeOrders.filter(
+      (order) =>
+        orderStatusFilter === "all" || order.status === orderStatusFilter,
+    ),
+    orderSearch,
+    (order) => [
+      order.id.slice(0, 8),
+      order.id,
+      order.name,
+      order.phone,
+      ...order.items.map((item) => item.name),
+    ],
+    (order, query) => {
+      const digits = query.replace(/\D/g, "");
+      return digits && order.phone.replace(/\D/g, "").includes(digits) ? 2 : null;
+    },
+  );
   const currentDebtPage = debtPages.find((page) => page.key === activePage);
   const currentDebts = debtRecords.filter(
     (debt) => debt.direction === currentDebtPage?.direction,
@@ -4023,6 +4286,7 @@ export default function AdminPage() {
                     return;
                   }
                   setShowDebtHistory(false);
+                  setSelectedDishImageName("");
                   setActivePage(key);
                   setContentError("");
                   setContentMessage("");
@@ -4040,6 +4304,16 @@ export default function AdminPage() {
           ))}
         </nav>
         <div className="admin-sidebar-footer">
+          {notificationSoundError && (
+            <p className="admin-notification-feedback is-error" role="alert">
+              {notificationSoundError}
+            </p>
+          )}
+          {notificationRealtimeError && (
+            <p className="admin-notification-feedback" role="status">
+              {notificationRealtimeError}
+            </p>
+          )}
           {authError && <p className="admin-error" role="alert">{authError}</p>}
           <button
             type="button"
@@ -4084,6 +4358,7 @@ export default function AdminPage() {
                 setActivePage("restaurant");
                 setShowDishForm(false);
                 setEditingDish(null);
+                setSelectedDishImageName("");
               }}
             >
               Commandes
@@ -4098,6 +4373,7 @@ export default function AdminPage() {
                   setActivePage(page.key);
                   setShowDishForm(false);
                   setEditingDish(null);
+                  setSelectedDishImageName("");
                 }}
               >
                 {page.label}
@@ -4111,6 +4387,7 @@ export default function AdminPage() {
                 setActivePage("restaurant_statistics");
                 setShowDishForm(false);
                 setEditingDish(null);
+                setSelectedDishImageName("");
               }}
             >
               Statistiques
@@ -4959,8 +5236,7 @@ export default function AdminPage() {
                 type="button"
                 onClick={() => {
                   setEditingRoom(null);
-                  setRoomImages([]);
-                  setSelectedRoomPhotos([]);
+                  clearRoomPhotoDrafts();
                   setSelectedRoomAmenities([]);
                   setRoomAmenitySearch("");
                   setRoomError("");
@@ -5141,51 +5417,122 @@ export default function AdminPage() {
                     </select>
                   </label>
                 </div>
-                <label>
-                  Texte alternatif des photos
-                  <input
-                    name="image_alt"
-                    required
-                    defaultValue={editingRoom?.imageAlt ?? ""}
-                    placeholder="Description des photos pour l’accessibilité"
-                  />
+                <label className="admin-accommodation-image-field">
+                  Photos de la chambre
+                  <span className="admin-accommodation-file-picker">
+                    <Upload size={20} aria-hidden="true" />
+                    <span className="admin-accommodation-file-copy">
+                      <strong>
+                        {roomPhotoItems.filter((photo) => photo.file).length === 1
+                          ? roomPhotoItems.find((photo) => photo.file)?.file?.name
+                          : roomPhotoItems.filter((photo) => photo.file).length > 1
+                            ? `${roomPhotoItems.filter((photo) => photo.file).length} photos sélectionnées`
+                            : "Ajouter des photos à la chambre"}
+                      </strong>
+                      <small>
+                        {roomPhotoItems.some((photo) => photo.file)
+                          ? "Nouvelle(s) photo(s) prête(s) à être ajoutée(s)"
+                          : roomPhotoItems.some((photo) => !photo.file)
+                            ? "Les photos actuelles seront conservées si aucune nouvelle photo n’est choisie."
+                            : "JPG, PNG, WEBP ou GIF · 10 Mo maximum chacune · sélection multiple possible"}
+                      </small>
+                    </span>
+                    <span className="admin-accommodation-file-action">
+                      {roomPhotoItems.some((photo) => photo.file) ? "Modifier" : "Parcourir"}
+                    </span>
+                    <input
+                      className="admin-accommodation-file-input"
+                      name="photos"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      aria-label="Choisir une ou plusieurs photos pour la chambre"
+                      multiple
+                      disabled={isSavingRoom}
+                      onChange={(event) => {
+                        selectRoomPhotos(event.currentTarget.files);
+                        event.currentTarget.value = "";
+                      }}
+                    />
+                  </span>
                 </label>
-                <label className="admin-photo-input">
-                  Ajouter des photos (vous pouvez en sélectionner plusieurs à la fois; JPG, PNG, WEBP ou GIF, 10 Mo maximum chacune)
-                  <input
-                    name="photos"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/gif"
-                    multiple
-                    onChange={(event) =>
-                      setSelectedRoomPhotos(Array.from(event.currentTarget.files ?? []))
-                    }
-                  />
-                </label>
-                {selectedRoomPhotos.length > 0 && (
+                {roomPhotoItems.some((photo) => photo.file) && (
                   <p className="admin-help" role="status">
-                    {selectedRoomPhotos.length} nouvelle(s) photo(s) seront ajoutées à cette chambre.
+                    {roomPhotoItems.filter((photo) => photo.file).length} nouvelle(s) photo(s) seront ajoutées à cette chambre.
                   </p>
                 )}
-                {roomImages.length > 0 && (
-                  <div className="admin-room-photo-list">
-                    {roomImages.map((url, index) => (
-                      <div key={`${url}-${index}`}>
-                        <img src={url} alt={`Photo actuelle ${index + 1}`} />
-                        <button
-                          type="button"
-                          aria-label={`Retirer la photo ${index + 1}`}
-                          onClick={() =>
-                            setRoomImages((current) =>
-                              current.filter((_, photoIndex) => photoIndex !== index),
-                            )
-                          }
+                {roomPhotoItems.length > 0 && (
+                  <>
+                    <p className="admin-help admin-room-photo-order-hint">
+                      Glissez les photos ou utilisez les flèches pour modifier l’ordre. La première sera affichée en premier.
+                    </p>
+                    <div className="admin-room-photo-list" aria-label="Ordre des photos de la chambre">
+                      {roomPhotoItems.map((photo, index) => (
+                        <div
+                          className={`admin-room-photo-item${draggedRoomPhotoId === photo.id ? " is-dragging" : ""}`}
+                          key={photo.id}
+                          draggable={!isSavingRoom && roomPhotoItems.length > 1}
+                          onDragStart={(event) => {
+                            event.dataTransfer.effectAllowed = "move";
+                            event.dataTransfer.setData("text/plain", photo.id);
+                            setDraggedRoomPhotoId(photo.id);
+                          }}
+                          onDragOver={(event) => {
+                            event.preventDefault();
+                            event.dataTransfer.dropEffect = "move";
+                          }}
+                          onDrop={(event) => {
+                            event.preventDefault();
+                            const draggedId = event.dataTransfer.getData("text/plain");
+                            if (draggedId) moveRoomPhoto(draggedId, index);
+                            setDraggedRoomPhotoId(null);
+                          }}
+                          onDragEnd={() => setDraggedRoomPhotoId(null)}
                         >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
+                          <img
+                            src={photo.previewUrl}
+                            alt={`Photo ${index + 1} de la chambre`}
+                          />
+                          <span className="admin-room-photo-order">
+                            {index === 0 ? "Affichée en premier" : `Photo ${index + 1}`}
+                          </span>
+                          <div className="admin-room-photo-item-actions">
+                            <button
+                              type="button"
+                              aria-label={`Déplacer la photo ${index + 1} vers le haut`}
+                              title="Déplacer vers le haut"
+                              disabled={isSavingRoom || index === 0}
+                              onClick={() => moveRoomPhoto(photo.id, index - 1)}
+                            >
+                              <ChevronUp size={16} aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Déplacer la photo ${index + 1} vers le bas`}
+                              title="Déplacer vers le bas"
+                              disabled={isSavingRoom || index === roomPhotoItems.length - 1}
+                              onClick={() => moveRoomPhoto(photo.id, index + 1)}
+                            >
+                              <ChevronDown size={16} aria-hidden="true" />
+                            </button>
+                            <button
+                              className="admin-room-photo-remove"
+                              type="button"
+                              aria-label={`Retirer la photo ${index + 1}`}
+                              disabled={isSavingRoom}
+                              onClick={() => {
+                                revokeRoomPhotoDraft(photo);
+                                setRoomPhotoItems((current) =>
+                                  current.filter((item) => item.id !== photo.id),
+                                );
+                              }}
+                            >
+                              <Trash2 size={15} aria-hidden="true" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
                 )}
                 <div className="admin-form-actions">
                   <button className="button button-gold" type="submit" disabled={isSavingRoom}>
@@ -5271,8 +5618,13 @@ export default function AdminPage() {
                             disabled={updatingRoomPublicationIds.has(room.id)}
                             onClick={() => {
                               setEditingRoom(room);
-                              setRoomImages(room.images);
-                              setSelectedRoomPhotos([]);
+                              clearRoomPhotoDrafts();
+                              setRoomPhotoItems(
+                                room.images.map((previewUrl) => ({
+                                  id: crypto.randomUUID(),
+                                  previewUrl,
+                                })),
+                              );
                               setSelectedRoomAmenities(room.amenities);
                               setRoomAmenitySearch("");
                               setRoomError("");
@@ -5340,22 +5692,40 @@ export default function AdminPage() {
             <p className="admin-amenity-count">
               {content.amenityOptions.length} équipement(s) disponibles
             </p>
-            <div className="admin-amenity-list">
-              {content.amenityOptions.map((amenity) => (
-                <div className="admin-amenity-item" key={amenity}>
-                  <span>{amenity}</span>
-                  <button
-                    type="button"
-                    aria-label={`Supprimer ${amenity}`}
-                    title="Supprimer cet équipement"
-                    disabled={isSavingAmenity}
-                    onClick={() => void deleteAmenity(amenity)}
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                </div>
-              ))}
-            </div>
+            <label className="admin-reservation-search admin-amenity-list-search">
+              <Search size={17} aria-hidden="true" />
+              <input
+                type="search"
+                value={amenityListSearch}
+                onChange={(event) => setAmenityListSearch(event.target.value)}
+                placeholder="Rechercher un équipement"
+                aria-label="Rechercher parmi les équipements"
+              />
+            </label>
+            {filteredAmenityList.length ? (
+              <div className="admin-amenity-list">
+                {filteredAmenityList.map((amenity) => (
+                  <div className="admin-amenity-item" key={amenity}>
+                    <span>{amenity}</span>
+                    <button
+                      type="button"
+                      aria-label={`Supprimer ${amenity}`}
+                      title="Supprimer cet équipement"
+                      disabled={isSavingAmenity}
+                      onClick={() => void deleteAmenity(amenity)}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyState>
+                {amenityListSearch.trim()
+                  ? "Aucun équipement ne correspond à cette recherche."
+                  : "Aucun équipement n’a été ajouté."}
+              </EmptyState>
+            )}
           </AdminSection>
         )}
 
@@ -6718,7 +7088,7 @@ export default function AdminPage() {
                 </div>
               ) : (
                 <EmptyState>
-                  {searchTerm
+                  {orderSearch.trim()
                     || orderStatusFilter !== "all"
                     ? "Aucune commande ne correspond aux filtres sélectionnés."
                     : "Aucune commande en cours de traitement."}
@@ -7143,6 +7513,7 @@ export default function AdminPage() {
                 type="button"
                 onClick={() => {
                   setEditingDish(null);
+                  setSelectedDishImageName("");
                   setShowDishForm(true);
                 }}
               >
@@ -7164,13 +7535,37 @@ export default function AdminPage() {
                       Description
                       <textarea name="description" rows={3} defaultValue={editingDish?.description ?? ""} />
                     </label>
-                    <label className="admin-photo-input">
-                      Ajouter une image (JPG, PNG, WEBP ou GIF, 10 Mo maximum)
-                      <input
-                        name="image"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp,image/gif"
-                      />
+                    <label className="admin-restaurant-image-field">
+                      Image du plat
+                      <span className="admin-restaurant-file-picker">
+                        <Upload size={20} aria-hidden="true" />
+                        <span className="admin-restaurant-file-copy">
+                          <strong>
+                            {selectedDishImageName ||
+                              (editingDish?.image ? "Remplacer l’image du plat" : "Choisir une image")}
+                          </strong>
+                          <small>
+                            {selectedDishImageName
+                              ? "Nouvelle image sélectionnée"
+                              : editingDish?.image
+                                ? "L’image actuelle sera conservée si rien n’est choisi."
+                                : "JPG, PNG, WEBP ou GIF · 10 Mo maximum"}
+                          </small>
+                        </span>
+                        <span className="admin-restaurant-file-action">
+                          {selectedDishImageName ? "Modifier" : "Parcourir"}
+                        </span>
+                        <input
+                          className="admin-restaurant-file-input"
+                          name="image"
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/gif"
+                          aria-label="Choisir une image pour le plat"
+                          onChange={(event) =>
+                            setSelectedDishImageName(event.target.files?.[0]?.name ?? "")
+                          }
+                        />
+                      </span>
                     </label>
                     <label>
                       Prix (FCFA)
@@ -7196,6 +7591,7 @@ export default function AdminPage() {
                         type="button"
                         disabled={isSavingContent || isSavingDish}
                         onClick={() => {
+                          setSelectedDishImageName("");
                           setShowDishForm(false);
                           setEditingDish(null);
                         }}
@@ -7230,6 +7626,7 @@ export default function AdminPage() {
                             type="button"
                             onClick={() => {
                               setEditingDish(dish);
+                              setSelectedDishImageName("");
                               setShowDishForm(true);
                             }}
                           >
@@ -7262,6 +7659,7 @@ export default function AdminPage() {
                 type="button"
                 onClick={() => {
                   setContentError("");
+                  setSelectedPhotoImageName("");
                   setShowPhotoForm(true);
                 }}
               >
@@ -7271,14 +7669,35 @@ export default function AdminPage() {
           >
             {showPhotoForm && (
               <form className="admin-entry-form" onSubmit={(event) => void savePhoto(event)}>
-                <label>
+                <label className="admin-gallery-image-field">
                   Image
-                  <input
-                    name="image"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/gif"
-                    required
-                  />
+                  <span className="admin-gallery-file-picker">
+                    <Upload size={20} aria-hidden="true" />
+                    <span className="admin-gallery-file-copy">
+                      <strong>
+                        {selectedPhotoImageName || "Choisir une image"}
+                      </strong>
+                      <small>
+                        {selectedPhotoImageName
+                          ? "Nouvelle image sélectionnée"
+                          : "JPG, PNG, WEBP ou GIF · 10 Mo maximum"}
+                      </small>
+                    </span>
+                    <span className="admin-gallery-file-action">
+                      {selectedPhotoImageName ? "Modifier" : "Parcourir"}
+                    </span>
+                    <input
+                      className="admin-gallery-file-input"
+                      name="image"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      aria-label="Choisir une image pour la galerie"
+                      onChange={(event) =>
+                        setSelectedPhotoImageName(event.target.files?.[0]?.name ?? "")
+                      }
+                      required
+                    />
+                  </span>
                 </label>
                 <div className="admin-form-actions">
                   <button
@@ -7291,7 +7710,10 @@ export default function AdminPage() {
                   <button
                     className="button button-outline"
                     type="button"
-                    onClick={() => setShowPhotoForm(false)}
+                    onClick={() => {
+                      setSelectedPhotoImageName("");
+                      setShowPhotoForm(false);
+                    }}
                   >
                     Annuler
                   </button>
@@ -7356,7 +7778,7 @@ export default function AdminPage() {
           <AdminSection
             title="Événements"
             description="Créez et mettez à jour les événements affichés sur le site."
-            action={<button className="button button-gold" type="button" onClick={() => { setEditingEvent(null); setShowEventForm(true); }}><Plus size={16} /> Ajouter un événement</button>}
+            action={<button className="button button-gold" type="button" onClick={() => { setEditingEvent(null); setSelectedEventImageName(""); setShowEventForm(true); }}><Plus size={16} /> Ajouter un événement</button>}
           >
             {showEventForm && (
               <form className="admin-entry-form" onSubmit={(event) => void saveEvent(event)}>
@@ -7366,17 +7788,41 @@ export default function AdminPage() {
                 <label>Date<input name="date" type="date" required defaultValue={editingEvent?.date ?? ""} /></label>
                 <label>Heure<input name="time" type="time" defaultValue={editingEvent?.time ?? ""} /></label>
                 <label>Lieu<input name="location" defaultValue={editingEvent?.location ?? ""} /></label>
-                <label>
+                <label className="admin-event-image-field">
                   Affiche de l’événement
-                  <input
-                    name="image"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/gif"
-                  />
+                  <span className="admin-event-file-picker">
+                    <Upload size={20} aria-hidden="true" />
+                    <span className="admin-event-file-copy">
+                      <strong>
+                        {selectedEventImageName ||
+                          (editingEvent?.image ? "Remplacer l’affiche" : "Choisir une affiche")}
+                      </strong>
+                      <small>
+                        {selectedEventImageName
+                          ? "Nouvelle affiche sélectionnée"
+                          : editingEvent?.image
+                            ? "L’affiche actuelle sera conservée si rien n’est choisi."
+                            : "JPG, PNG, WEBP ou GIF · 10 Mo maximum"}
+                      </small>
+                    </span>
+                    <span className="admin-event-file-action">
+                      {selectedEventImageName ? "Modifier" : "Parcourir"}
+                    </span>
+                    <input
+                      className="admin-event-file-input"
+                      name="image"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      aria-label="Affiche de l’événement"
+                      onChange={(event) =>
+                        setSelectedEventImageName(event.target.files?.[0]?.name ?? "")
+                      }
+                    />
+                  </span>
                 </label>
                 <div className="admin-form-actions">
                   <button className="button button-gold" type="submit" disabled={isSavingContent || isSavingEvent}>{isSavingContent || isSavingEvent ? "Enregistrement…" : "Enregistrer l’événement"}</button>
-                  <button className="button button-outline" type="button" onClick={() => { setShowEventForm(false); setEditingEvent(null); }}>Annuler</button>
+                  <button className="button button-outline" type="button" onClick={() => { setShowEventForm(false); setEditingEvent(null); setSelectedEventImageName(""); }}>Annuler</button>
                 </div>
               </form>
             )}
@@ -7426,6 +7872,7 @@ export default function AdminPage() {
                             ...event,
                             id: event.id ?? `${event.date}-${event.title}`,
                           });
+                          setSelectedEventImageName("");
                           setShowEventForm(true);
                         }}
                       >

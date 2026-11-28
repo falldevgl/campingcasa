@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { businessContactDetails } from "../data/site";
 import { useSiteContent } from "../data/SiteContentContext";
 import useClientPageReveal from "../hooks/useClientPageReveal";
 
@@ -46,16 +47,14 @@ const policyLinks = [
   },
 ] as const;
 
-const businessEmail = "annifadione@gmail.com";
-const businessAddress = "Quartier Médine, Sokone, Sénégal";
 const publisherPhone = "+221 78 381 93 49";
 
 export default function LegalPage({ document }: { document: LegalDocument }) {
   useClientPageReveal(".legal-page");
   const { content } = useSiteContent();
   const { title, description } = legalDocuments[document];
-  const email = content.site.email.trim() || businessEmail;
-  const address = content.site.address.trim() || businessAddress;
+  const email = content.site.email.trim() || businessContactDetails.email;
+  const address = content.site.address.trim() || businessContactDetails.address;
   const siteName = content.site.name || "Keur Ana-Fi";
   const siteSubtitle = content.site.subtitle || "Maison des Bolongs";
 

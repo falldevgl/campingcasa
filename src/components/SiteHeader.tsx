@@ -1,14 +1,29 @@
-import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  BedDouble,
+  CalendarDays,
+  House,
+  Images,
+  Phone,
+  UtensilsCrossed,
+  type LucideIcon,
+} from "lucide-react";
 import { navigation } from "../data/site";
 import { useSiteContent } from "../data/SiteContentContext";
 
 const mainNavigation = navigation.filter((item) => item.href !== "/contact");
 const contactNavigation = navigation.find((item) => item.href === "/contact");
+const mobileNavigationIcons: Record<string, LucideIcon> = {
+  "/": House,
+  "/hebergement": BedDouble,
+  "/restaurant": UtensilsCrossed,
+  "/galerie": Images,
+  "/evenements": CalendarDays,
+  "/contact": Phone,
+};
 
 export default function SiteHeader() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const { content } = useSiteContent();
   const { site } = content;
 
@@ -35,7 +50,6 @@ export default function SiteHeader() {
         className="brand"
         to="/"
         aria-label={`${site.name}, accueil`}
-        onClick={() => setMenuOpen(false)}
       >
         <span className="brand-name">{site.name}</span>
         <span className="brand-subtitle">{site.subtitle}</span>
@@ -53,40 +67,30 @@ export default function SiteHeader() {
             <ArrowUpRight size={15} aria-hidden="true" />
           </NavLink>
         )}
-        <button
-          className="menu-toggle"
-          type="button"
-          aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-          aria-expanded={menuOpen}
-          aria-controls="primary-navigation"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? <X size={23} /> : <Menu size={23} />}
-        </button>
       </div>
 
       <nav
-        className={`primary-navigation primary-navigation-mobile${menuOpen ? " is-open" : ""}`}
-        id="primary-navigation"
+        className="primary-navigation primary-navigation-mobile"
         aria-label="Navigation mobile"
       >
-        {navigation.map((item) => (
-          <NavLink
-            key={item.href}
-            className={({ isActive }) =>
-              `nav-link${isActive ? " is-active" : ""}${
-                item.href === "/contact" ? " nav-contact-link" : ""
-              }`
-            }
-            to={item.href}
-            onClick={() => setMenuOpen(false)}
-          >
-            {item.label}
-            {item.href === "/contact" && (
-              <ArrowUpRight size={15} aria-hidden="true" />
-            )}
-          </NavLink>
-        ))}
+        {navigation.map((item) => {
+          const Icon = mobileNavigationIcons[item.href];
+          return (
+            <NavLink
+              key={item.href}
+              className={({ isActive }) =>
+                `nav-link${isActive ? " is-active" : ""}${
+                  item.href === "/contact" ? " nav-contact-link" : ""
+                }`
+              }
+              to={item.href}
+              aria-label={item.label}
+              title={item.label}
+            >
+              <Icon size={18} aria-hidden="true" />
+            </NavLink>
+          );
+        })}
       </nav>
     </header>
   );

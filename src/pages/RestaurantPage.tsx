@@ -17,7 +17,12 @@ import {
   getClientGalleryPhotos,
   getGalleryPhotoAlt,
 } from "../data/gallery";
-import type { PaymentAccount, PaymentOperator } from "../data/site";
+import {
+  businessContactDetails,
+  getBusinessPhoneNumbers,
+  type PaymentAccount,
+  type PaymentOperator,
+} from "../data/site";
 import { getErrorMessage } from "../lib/errorMessage";
 import { useSiteContent } from "../data/SiteContentContext";
 import { supabase } from "../lib/supabase";
@@ -36,7 +41,7 @@ type OrderReceipt = {
   businessName: string;
   businessSubtitle: string;
   businessAddress: string;
-  businessPhone: string;
+  businessPhones: string[];
   businessEmail: string;
   paymentAccounts: PaymentAccount[];
 };
@@ -268,9 +273,9 @@ async function downloadOrderReceiptImage(receipt: OrderReceipt) {
     "#555d54",
     26,
   );
-  if (receipt.businessPhone) {
+  if (receipt.businessPhones.length > 0) {
     y = addText(
-      `Téléphone : ${receipt.businessPhone}`,
+      `Téléphone : ${receipt.businessPhones.join(" · ")}`,
       padding,
       y,
       contentWidth,
@@ -587,9 +592,9 @@ export default function RestaurantPage() {
         deliveryAddress: deliverySelected ? deliveryAddress : null,
         businessName: site.name,
         businessSubtitle: site.subtitle,
-        businessAddress: site.address || site.location,
-        businessPhone: site.phoneNumber,
-        businessEmail: site.email,
+        businessAddress: site.address.trim() || businessContactDetails.address,
+        businessPhones: getBusinessPhoneNumbers(site.phoneNumber),
+        businessEmail: site.email.trim() || businessContactDetails.email,
         paymentAccounts: site.paymentAccounts.map((account) => ({ ...account })),
       });
       setOrderSuccess("Votre commande a été envoyée au restaurant.");
@@ -1154,8 +1159,8 @@ export default function RestaurantPage() {
                       <footer>
                         <h4>Coordonnées de Keur Ana-Fi</h4>
                         <p>{orderReceipt.businessAddress}</p>
-                        {orderReceipt.businessPhone && (
-                          <p>Téléphone : {orderReceipt.businessPhone}</p>
+                        {orderReceipt.businessPhones.length > 0 && (
+                          <p>Téléphone : {orderReceipt.businessPhones.join(" · ")}</p>
                         )}
                         {orderReceipt.businessEmail && <p>{orderReceipt.businessEmail}</p>}
                         {orderReceipt.paymentAccounts.length > 0 && (

@@ -4,96 +4,17 @@ import {
   BedDouble,
   Check,
   ChevronDown,
-  ClipboardCheck,
   ChevronLeft,
   ChevronRight,
-  HeartHandshake,
-  Sparkles,
   UsersRound,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Accommodation } from "../data/accommodations";
 import { getClientGalleryPhotos } from "../data/gallery";
 import { useSiteContent } from "../data/SiteContentContext";
-import { supabase } from "../lib/supabase";
 import ReservationModal from "../components/ReservationModal";
 
-type RoomAvailabilityStatus = "checking" | "available" | "unavailable" | "unknown";
-
-type BookedRange = {
-  arrival: string;
-  departure: string;
-};
-
-const roomAvailabilityLabels: Record<RoomAvailabilityStatus, string> = {
-  checking: "Vérification…",
-  available: "Disponible aujourd’hui",
-  unavailable: "Indisponible aujourd’hui",
-  unknown: "Disponibilité à confirmer",
-};
-
-function getDakarDateKey() {
-  const dateParts = new Intl.DateTimeFormat("en", {
-    timeZone: "Africa/Dakar",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const year = dateParts.find((part) => part.type === "year")?.value;
-  const month = dateParts.find((part) => part.type === "month")?.value;
-  const day = dateParts.find((part) => part.type === "day")?.value;
-  if (!year || !month || !day) {
-    throw new Error("Impossible de déterminer la date locale de l’établissement.");
-  }
-  return `${year}-${month}-${day}`;
-}
-
-function isBookedRange(value: unknown): value is BookedRange {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "arrival" in value &&
-    "departure" in value &&
-    typeof value.arrival === "string" &&
-    typeof value.departure === "string" &&
-    /^\d{4}-\d{2}-\d{2}$/.test(value.arrival) &&
-    /^\d{4}-\d{2}-\d{2}$/.test(value.departure) &&
-    value.departure > value.arrival
-  );
-}
-
-async function getRoomAvailability(
-  roomId: string,
-  today: string,
-): Promise<RoomAvailabilityStatus> {
-  if (!supabase) return "unknown";
-
-  try {
-    const { data, error } = await supabase.rpc(
-      "get_booked_room_dates",
-      { p_room_id: roomId },
-    );
-    if (error) throw error;
-    if (!Array.isArray(data) || !data.every(isBookedRange)) {
-      throw new Error("Les dates de disponibilité reçues sont invalides.");
-    }
-
-    return data.some((range) => range.arrival <= today && today < range.departure)
-      ? "unavailable"
-      : "available";
-  } catch (error) {
-    console.error(`Impossible de vérifier la disponibilité de la chambre ${roomId}.`, error);
-    return "unknown";
-  }
-}
-
-function RoomPhotoCarousel({
-  room,
-  availability,
-}: {
-  room: Accommodation;
-  availability: RoomAvailabilityStatus;
-}) {
+function RoomPhotoCarousel({ room }: { room: Accommodation }) {
   const photos = room.images.filter((image) => image.trim());
   if (!photos.length && room.image.trim()) photos.push(room.image);
   const [activePhoto, setActivePhoto] = useState(0);
@@ -108,10 +29,6 @@ function RoomPhotoCarousel({
 
   return (
     <div className="room-card-image-wrap">
-      <span className={`room-availability-badge room-availability-${availability}`}>
-        <span className="room-availability-indicator" aria-hidden="true" />
-        {roomAvailabilityLabels[availability]}
-      </span>
       {photos.length ? (
         <img
           className="room-card-image"
@@ -189,12 +106,7 @@ export default function AccommodationPage() {
   const [expandedAmenityRooms, setExpandedAmenityRooms] = useState<Set<string>>(
     () => new Set(),
   );
-  const [roomAvailability, setRoomAvailability] = useState<
-    Record<string, RoomAvailabilityStatus>
-  >({});
   const closeBookingModal = useCallback(() => setBookingRoom(null), []);
-  const publishedRoomIds = publishedAccommodations.map((room) => room.id);
-  const publishedRoomKey = publishedRoomIds.join("|");
 
   function toggleRoomAmenities(roomId: string) {
     setExpandedAmenityRooms((current) => {
@@ -204,29 +116,6 @@ export default function AccommodationPage() {
       return next;
     });
   }
-
-  useEffect(() => {
-    if (!publishedRoomIds.length) return;
-    let active = true;
-    const today = getDakarDateKey();
-
-    async function loadRoomAvailability() {
-      const statuses: Record<string, RoomAvailabilityStatus> = {};
-      await Promise.all(
-        publishedRoomIds.map(async (roomId) => {
-          statuses[roomId] = await getRoomAvailability(roomId, today);
-        }),
-      );
-      if (active) {
-        setRoomAvailability((current) => ({ ...current, ...statuses }));
-      }
-    }
-
-    void loadRoomAvailability();
-    return () => {
-      active = false;
-    };
-  }, [publishedRoomKey]);
 
   useEffect(() => {
     const page = document.querySelector<HTMLElement>(".accommodation-page");
@@ -329,57 +218,6 @@ export default function AccommodationPage() {
       </header>
 
       <section
-        className="accommodation-intro section-pad"
-        data-accommodation-reveal="section-intro"
-      >
-        <div
-          className="accommodation-intro-heading"
-          data-accommodation-reveal="heading"
-        >
-          <span className="eyebrow">L’expérience Keur Ana-Fi</span>
-          <h2>Le confort et l’attention au cœur du séjour</h2>
-          <p>
-            Chaque chambre publiée présente les informations disponibles pour
-            vous aider à choisir en toute confiance. Notre équipe reste à votre
-            écoute pour vous accompagner avant votre arrivée.
-          </p>
-        </div>
-        <div className="accommodation-quality-grid">
-          <article data-accommodation-reveal="quality">
-            <span className="accommodation-quality-icon" aria-hidden="true">
-              <Sparkles size={21} />
-            </span>
-            <h3>Un espace pour se reposer</h3>
-            <p>
-              Découvrez les chambres et leurs caractéristiques réelles avant de
-              préparer votre séjour.
-            </p>
-          </article>
-          <article data-accommodation-reveal="quality">
-            <span className="accommodation-quality-icon" aria-hidden="true">
-              <ClipboardCheck size={21} />
-            </span>
-            <h3>Des informations claires</h3>
-            <p>
-              Après réservation, l’arrivée se fait à partir de 14 h. Le départ
-              est prévu avant 12 h, le lendemain de votre dernière nuit. Pour
-              une exception, contactez l’établissement.
-            </p>
-          </article>
-          <article data-accommodation-reveal="quality">
-            <span className="accommodation-quality-icon" aria-hidden="true">
-              <HeartHandshake size={21} />
-            </span>
-            <h3>Un échange avec l’équipe</h3>
-            <p>
-              Chaque demande est vérifiée par Keur Ana-Fi avant confirmation de
-              votre réservation.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section
         className="accommodation-rooms section-pad"
         id="chambres"
         data-accommodation-reveal="section-rooms"
@@ -388,11 +226,10 @@ export default function AccommodationPage() {
           className="accommodation-section-heading"
           data-accommodation-reveal="heading"
         >
-          <span className="eyebrow">Votre espace de séjour</span>
           <h2>Découvrez nos chambres</h2>
           <p>
-            Statut affiché pour aujourd’hui ; la disponibilité sera vérifiée
-            pour vos dates lors de la réservation.
+            Arrivée dès 14 h, départ avant 12 h. Notre équipe vérifie les
+            disponibilités pour vos dates et confirme chaque demande.
           </p>
         </div>
         {publishedAccommodations.length ? (
@@ -403,10 +240,7 @@ export default function AccommodationPage() {
                 data-accommodation-reveal="room"
                 key={room.id}
               >
-                <RoomPhotoCarousel
-                  room={room}
-                  availability={roomAvailability[room.id] ?? "checking"}
-                />
+                <RoomPhotoCarousel room={room} />
                 <div className="room-card-content">
                   <div className="room-card-heading">
                     <h3>{room.name}</h3>
@@ -581,13 +415,6 @@ export default function AccommodationPage() {
             <span>équipements renseignés</span>
           </article>
         </div>
-        <p
-          className="accommodation-proof-note"
-          data-accommodation-reveal="note"
-        >
-          La disponibilité et les détails de chaque chambre sont confirmés par
-          l’équipe lors de votre demande.
-        </p>
         <Link
           className="button button-gold"
           data-accommodation-reveal="cta"

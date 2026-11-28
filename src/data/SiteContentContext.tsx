@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -114,25 +115,25 @@ const defaultContent: SiteContent = {
   homeContent: {
     heroTitle: "Votre escale au cœur du Sine-Saloum",
     heroDescription:
-      "Séjournez, savourez et découvrez les bolongs depuis Keur Ana-Fi, à Sokone.",
+      "Une maison accueillante à Sokone, au bord des bolongs.",
     welcomeTitle: "Bienvenue à la Maison des Bolongs",
     welcomeDescription:
-      "À Sokone, Keur Ana-Fi réunit hébergement et restauration dans un territoire façonné par l’eau, la mangrove et la douceur du Sine-Saloum. Une escale pour prendre le temps et découvrir la région à votre rythme.",
+      "À Sokone, Keur Ana-Fi vous accueille au bord des bolongs, dans une atmosphère chaleureuse.",
     stayTitle: "Le plaisir de faire une pause",
     stayDescription:
-      "Une escale pensée pour découvrir Sokone et profiter du calme du Sine-Saloum.",
+      "Des chambres paisibles pour prendre le temps à Sokone.",
     stayFeatureTitle: "Une escale pensée pour vous",
     stayFeatureDescription:
       "Découvrez les hébergements proposés et les informations utiles pour préparer votre visite.",
     restaurantTitle: "Restaurant & bar",
     restaurantDescription:
-      "Découvrez le restaurant et consultez les plats actuellement proposés dans la carte en ligne.",
-    eventsTitle: "Les événements de Keur Ana-Fi",
+      "Une cuisine à partager, et un bar pour prolonger la soirée.",
+    eventsTitle: "Les rendez-vous de la maison",
     eventsDescription:
-      "Consultez les rendez-vous et temps forts annoncés par Keur Ana-Fi.",
-    galleryTitle: "Un aperçu du Sine-Saloum",
+      "Rencontres et temps forts annoncés par Keur Ana-Fi.",
+    galleryTitle: "Keur Ana-Fi en images",
     galleryDescription:
-      "Découvrez les photos et les moments partagés autour de Keur Ana-Fi.",
+      "La maison et les paysages de Sokone en quelques images.",
   },
 };
 
@@ -170,6 +171,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(Boolean(supabase));
   const [isInitialLoadComplete, setIsInitialLoadComplete] = useState(!supabase);
   const [error, setError] = useState("");
+  const hasCompletedInitialLoadRef = useRef(!supabase);
 
   const refresh = useCallback(async () => {
     if (!supabase) {
@@ -177,7 +179,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    setIsLoading(true);
+    if (!hasCompletedInitialLoadRef.current) setIsLoading(true);
     setError("");
     try {
       const { data, error: queryError } = await supabase
@@ -272,6 +274,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
         `Impossible de charger le contenu du site : ${getErrorMessage(loadError)}`,
       );
     } finally {
+      hasCompletedInitialLoadRef.current = true;
       setIsLoading(false);
       setIsInitialLoadComplete(true);
     }

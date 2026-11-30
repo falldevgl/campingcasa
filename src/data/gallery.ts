@@ -45,7 +45,6 @@ export const clientGallerySlots = [
   "gallery-art-front",
   "gallery-art-back",
   "contact-hero",
-  "reservation-hero",
 ] as const;
 
 export type ClientGallerySlot = (typeof clientGallerySlots)[number];
@@ -169,7 +168,6 @@ export function getClientGallerySelection(
     "gallery-art-front": "L’établissement",
     "gallery-art-back": "Activités et événements",
     "contact-hero": "L’établissement",
-    "reservation-hero": "L’établissement",
   };
 
   function assignUnusedPhoto(slot: ClientGallerySlot) {
@@ -180,8 +178,8 @@ export function getClientGallerySelection(
             photo.category === preferredCategory && !usedIds.has(photo.id),
         )
       : undefined;
-    const photo =
-      preferredPhoto ?? publishedPhotos.find((item) => !usedIds.has(item.id));
+    const unusedPhoto = publishedPhotos.find((item) => !usedIds.has(item.id));
+    const photo = preferredPhoto ?? unusedPhoto;
     assign(slot, photo);
   }
 
@@ -190,6 +188,20 @@ export function getClientGallerySelection(
     if (savedPhotoId) assign(slot, photosById.get(savedPhotoId));
   }
 
+  const fillOrder: ClientGallerySlot[] = [
+    "contact-hero",
+    "gallery-hero",
+    "gallery-art-front",
+    "gallery-art-back",
+    ...clientGallerySlots.filter(
+      (slot) =>
+        slot !== "contact-hero" &&
+        slot !== "gallery-hero" &&
+        slot !== "gallery-art-front" &&
+        slot !== "gallery-art-back",
+    ),
+  ];
+
   if (savedSelection === null) {
     for (const [index, photoId] of (selectedHomePhotoIds ?? []).entries()) {
       if (index >= 4) break;
@@ -197,26 +209,12 @@ export function getClientGallerySelection(
       assign(slot, photosById.get(photoId));
     }
 
-    for (const slot of clientGallerySlots) {
+    for (const slot of fillOrder) {
       if (assignments[slot]) continue;
       assignUnusedPhoto(slot);
     }
   } else {
-    const newHeroSlots: ClientGallerySlot[] = [
-      "accommodation-hero",
-      "events-hero",
-      "gallery-hero",
-      "contact-hero",
-      "reservation-hero",
-    ];
-    const slotsToFill: ClientGallerySlot[] = [
-      "home-stay-feature",
-      "restaurant-proof",
-      "gallery-art-front",
-      "gallery-art-back",
-      ...newHeroSlots,
-    ];
-    for (const slot of slotsToFill) {
+    for (const slot of fillOrder) {
       if (!assignments[slot]) assignUnusedPhoto(slot);
     }
   }

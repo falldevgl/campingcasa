@@ -687,9 +687,54 @@ function smoothChartPath(points: { x: number; y: number }[]) {
   }, "");
 }
 
-const adminGallerySlotLabels: Partial<Record<ClientGallerySlot, string>> = {
-  "gallery-art-front": "Galerie — photo principale de la vignette",
-  "gallery-art-back": "Galerie — seconde photo de la vignette",
+const adminGallerySlotOrder: ClientGallerySlot[] = [
+  "home-hero",
+  "home-welcome",
+  "home-experience-stay",
+  "home-experience-restaurant",
+  "home-experience-saloum",
+  "home-stay-feature",
+  "home-restaurant-feature",
+  "home-gallery-1",
+  "home-gallery-2",
+  "home-gallery-3",
+  "home-gallery-4",
+  "accommodation-hero",
+  "restaurant-hero",
+  "restaurant-experience-1",
+  "restaurant-experience-2",
+  "restaurant-experience-3",
+  "restaurant-proof",
+  "events-hero",
+  "gallery-hero",
+  "gallery-art-front",
+  "gallery-art-back",
+  "contact-hero",
+];
+
+const adminGallerySlotLabels: Record<ClientGallerySlot, string> = {
+  "home-hero": "Accueil · Bannière",
+  "home-welcome": "Accueil · Présentation",
+  "home-experience-stay": "Accueil · Hébergement",
+  "home-experience-restaurant": "Accueil · Restaurant",
+  "home-experience-saloum": "Accueil · Découverte",
+  "home-stay-feature": "Accueil · Focus hébergement",
+  "home-restaurant-feature": "Accueil · Focus restaurant",
+  "home-gallery-1": "Accueil · Galerie 1",
+  "home-gallery-2": "Accueil · Galerie 2",
+  "home-gallery-3": "Accueil · Galerie 3",
+  "home-gallery-4": "Accueil · Galerie 4",
+  "accommodation-hero": "Hébergement · Bannière",
+  "restaurant-hero": "Restaurant · Bannière",
+  "restaurant-experience-1": "Restaurant · Expérience 1",
+  "restaurant-experience-2": "Restaurant · Expérience 2",
+  "restaurant-experience-3": "Restaurant · Expérience 3",
+  "restaurant-proof": "Restaurant · Mise en valeur",
+  "events-hero": "Événements · Bannière",
+  "gallery-hero": "Galerie · Bannière",
+  "gallery-art-front": "Galerie · Visuel principal",
+  "gallery-art-back": "Galerie · Visuel secondaire",
+  "contact-hero": "Contact · Bannière",
 };
 
 function AdminGalleryPhotoCard({
@@ -786,6 +831,14 @@ export default function AdminPage() {
     content.galleryPhotos,
     content.clientGalleryPhotoIds,
     content.homeGalleryPhotoIds,
+  );
+  const clientGallerySlotOrder = new Map(
+    adminGallerySlotOrder.map((slot, index) => [slot, index]),
+  );
+  const orderedClientGalleryUsage = [...clientGalleryUsage].sort(
+    (first, second) =>
+      (clientGallerySlotOrder.get(first.slot) ?? Number.MAX_SAFE_INTEGER) -
+      (clientGallerySlotOrder.get(second.slot) ?? Number.MAX_SAFE_INTEGER),
   );
   const clientGalleryPhotoIds = getClientGallerySelection(
     content.galleryPhotos,
@@ -2541,8 +2594,8 @@ export default function AdminPage() {
         url: supabase.storage
           .from("accommodation-photos")
           .getPublicUrl(imagePath).data.publicUrl,
-        alt: imageName || "Photo de Keur Ana-Fi",
-        caption: imageName || "Photo de Keur Ana-Fi",
+        alt: imageName || "Photo de Camping Casamance",
+        caption: imageName || "Photo de Camping Casamance",
         category: "L’établissement",
         order: lastOrder,
         date: new Date().toISOString(),
@@ -2644,8 +2697,8 @@ export default function AdminPage() {
     const photo: GalleryPhoto = {
       id: photoId,
       url: "",
-      alt: imageName || "Photo de Keur Ana-Fi",
-      caption: imageName || "Photo de Keur Ana-Fi",
+      alt: imageName || "Photo de Camping Casamance",
+      caption: imageName || "Photo de Camping Casamance",
       category: previousPhoto?.category ?? "L’établissement",
       order: lastOrder,
       date: new Date().toISOString(),
@@ -3619,50 +3672,31 @@ export default function AdminPage() {
     1,
   );
   const settledDebtRecords = debtRecords.filter((debt) => debt.status === "settled");
-  const isDashboardPeriodValid = dashboardStartDate <= dashboardEndDate;
-  const dashboardDateKeys: string[] = [];
-  if (isDashboardPeriodValid) {
-    const date = new Date(`${dashboardStartDate}T00:00:00Z`);
-    const end = new Date(`${dashboardEndDate}T00:00:00Z`);
-    while (date <= end) {
-      dashboardDateKeys.push(date.toISOString().slice(0, 10));
-      date.setUTCDate(date.getUTCDate() + 1);
-    }
-  }
-  const isDashboardDailyPeriod = dashboardDateKeys.length <= 31;
-  const dashboardPeriodBucketKeys = isDashboardDailyPeriod
-    ? dashboardDateKeys
-    : Array.from(
-        new Set(dashboardDateKeys.map((date) => date.slice(0, 7))),
-      );
-  const dashboardPeriodBuckets = dashboardPeriodBucketKeys.map((key) => {
-    const bucketStart = isDashboardDailyPeriod
-      ? key
-      : key === dashboardStartDate.slice(0, 7)
-        ? dashboardStartDate
-        : `${key}-01`;
-    const bucketEnd = isDashboardDailyPeriod
-      ? key
-      : key === dashboardEndDate.slice(0, 7)
-        ? dashboardEndDate
-        : new Date(
-            Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5, 7)), 0),
-          )
-            .toISOString()
-            .slice(0, 10);
-    const date = new Date(`${isDashboardDailyPeriod ? key : `${key}-01`}T12:00:00Z`);
-    return {
-      key,
-      startDate: bucketStart,
-      endDate: bucketEnd,
-      label: new Intl.DateTimeFormat("fr-FR", {
-        ...(isDashboardDailyPeriod
-          ? { day: "numeric", month: "short" }
-          : { month: "short", year: "2-digit" }),
-        timeZone: "UTC",
-      }).format(date),
-    };
-  });
+  const dashboardChartDays = 30;
+  const dashboardChartEndDate = dakarDateKey();
+  const dashboardChartStart = new Date(`${dashboardChartEndDate}T00:00:00Z`);
+  dashboardChartStart.setUTCDate(
+    dashboardChartStart.getUTCDate() - (dashboardChartDays - 1),
+  );
+  const dashboardChartStartDate = dashboardChartStart.toISOString().slice(0, 10);
+  const dashboardChartDateKeys = Array.from(
+    { length: dashboardChartDays },
+    (_, index) => {
+      const date = new Date(dashboardChartStart);
+      date.setUTCDate(date.getUTCDate() + index);
+      return date.toISOString().slice(0, 10);
+    },
+  );
+  const dashboardChartPeriodLabel = `${new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(dashboardChartStart)} – ${new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${dashboardChartEndDate}T12:00:00Z`))}`;
   const dashboardMonthlyRevenue = monthlyRevenue.map((month, index) => {
     const settledDebtAmount = settledDebtRecords
       .filter((debt) => debt.settled_at?.slice(0, 7) === month.key)
@@ -3758,25 +3792,46 @@ export default function AdminPage() {
       debt.due_date !== null &&
       debt.due_date < dakarDateKey(),
   ).length;
-  const dashboardActivity = dashboardPeriodBuckets.map((bucket) => {
-    const isInBucket = (value: string) =>
-      value.slice(0, 10) >= bucket.startDate &&
-      value.slice(0, 10) <= bucket.endDate;
-    const reservationsForDay = dashboardReservations.filter(
-      (reservation) => isInBucket(reservation.created_at),
+  const dashboardChartReservations = accommodationStatsReservations.filter(
+    (reservation) =>
+      reservation.created_at.slice(0, 10) >= dashboardChartStartDate &&
+      reservation.created_at.slice(0, 10) <= dashboardChartEndDate,
+  );
+  const dashboardChartOrders = orders.filter(
+    (order) =>
+      order.created_at.slice(0, 10) >= dashboardChartStartDate &&
+      order.created_at.slice(0, 10) <= dashboardChartEndDate,
+  );
+  const dashboardChartDebts = debtRecords.filter(
+    (debt) =>
+      debt.created_at.slice(0, 10) >= dashboardChartStartDate &&
+      debt.created_at.slice(0, 10) <= dashboardChartEndDate,
+  );
+  const dashboardChartContacts = dashboardContactActivity.filter(
+    (message) =>
+      message.created_at.slice(0, 10) >= dashboardChartStartDate &&
+      message.created_at.slice(0, 10) <= dashboardChartEndDate,
+  );
+  const dashboardChartActivity = dashboardChartDateKeys.map((key) => {
+    const reservationsForDay = dashboardChartReservations.filter(
+      (reservation) => reservation.created_at.slice(0, 10) === key,
     );
-    const ordersForDay = dashboardOrders.filter(
-      (order) => isInBucket(order.created_at),
+    const ordersForDay = dashboardChartOrders.filter(
+      (order) => order.created_at.slice(0, 10) === key,
     );
-    const debtsForDay = dashboardDebts.filter((debt) =>
-      isInBucket(debt.created_at),
+    const debtsForDay = dashboardChartDebts.filter(
+      (debt) => debt.created_at.slice(0, 10) === key,
     );
-    const contactsForDay = dashboardContacts.filter(
-      (message) => isInBucket(message.created_at),
+    const contactsForDay = dashboardChartContacts.filter(
+      (message) => message.created_at.slice(0, 10) === key,
     );
     return {
-      key: bucket.key,
-      label: bucket.label,
+      key,
+      label: new Intl.DateTimeFormat("fr-FR", {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+      }).format(new Date(`${key}T12:00:00Z`)),
       contactsNew: contactsForDay.length,
       contactsHandled: contactsForDay.filter(
         (message) => message.status === "handled",
@@ -3797,19 +3852,6 @@ export default function AdminPage() {
         .reduce((total, debt) => total + debt.amount, 0),
     };
   });
-  const dashboardPeriodLabel = `${new Intl.DateTimeFormat("fr-FR", {
-    day: "numeric",
-    month: "short",
-    timeZone: "Africa/Dakar",
-  }).format(new Date(`${dashboardStartDate}T12:00:00Z`))} – ${new Intl.DateTimeFormat(
-    "fr-FR",
-    {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: "Africa/Dakar",
-    },
-  ).format(new Date(`${dashboardEndDate}T12:00:00Z`))}`;
   const dashboardDateLabel = new Intl.DateTimeFormat("fr-FR", {
     weekday: "long",
     day: "numeric",
@@ -3827,13 +3869,13 @@ export default function AdminPage() {
           key: "completed",
           label: "Terminées",
           color: "#d0f600",
-          values: dashboardActivity.map((day) => day.ordersCompleted),
+          values: dashboardChartActivity.map((day) => day.ordersCompleted),
         },
         {
           key: "cancelled",
           label: "Annulées",
           color: "#ee0039",
-          values: dashboardActivity.map((day) => day.ordersCancelled),
+          values: dashboardChartActivity.map((day) => day.ordersCancelled),
         },
       ],
     },
@@ -3847,13 +3889,13 @@ export default function AdminPage() {
           key: "completed",
           label: "Terminées",
           color: "#d0f600",
-          values: dashboardActivity.map((day) => day.reservationsCompleted),
+          values: dashboardChartActivity.map((day) => day.reservationsCompleted),
         },
         {
           key: "cancelled",
           label: "Annulées",
           color: "#ee0039",
-          values: dashboardActivity.map((day) => day.reservationsCancelled),
+          values: dashboardChartActivity.map((day) => day.reservationsCancelled),
         },
       ],
     },
@@ -3867,13 +3909,13 @@ export default function AdminPage() {
           key: "receivable",
           label: "On me doit",
           color: "#FFDD00",
-          values: dashboardActivity.map((day) => day.debtsReceivable),
+          values: dashboardChartActivity.map((day) => day.debtsReceivable),
         },
         {
           key: "payable",
           label: "Je dois",
           color: "#ee0039",
-          values: dashboardActivity.map((day) => day.debtsPayable),
+          values: dashboardChartActivity.map((day) => day.debtsPayable),
         },
       ],
     },
@@ -3887,13 +3929,13 @@ export default function AdminPage() {
           key: "new",
           label: "Messages reçus",
           color: "#4BD200",
-          values: dashboardActivity.map((day) => day.contactsNew),
+          values: dashboardChartActivity.map((day) => day.contactsNew),
         },
         {
           key: "handled",
           label: "Répondus",
           color: "#FFDD00",
-          values: dashboardActivity.map((day) => day.contactsHandled),
+          values: dashboardChartActivity.map((day) => day.contactsHandled),
         },
       ],
     },
@@ -4231,7 +4273,7 @@ export default function AdminPage() {
     >
       <aside className="admin-sidebar">
         <Link className="admin-brand" to="/">
-          <span className="eyebrow">Keur Ana-Fi</span>
+          <span className="eyebrow">Camping Casamance</span>
           <strong>Administration</strong>
         </Link>
         <nav className="admin-sidebar-nav" aria-label="Administration">
@@ -4451,7 +4493,9 @@ export default function AdminPage() {
                   <CalendarDays size={18} />
                   <div>
                     <strong>Période affichée</strong>
-                    <span>Les indicateurs, la fortune et les courbes suivent ces dates.</span>
+                    <span>
+                      Les indicateurs et la fortune suivent ces dates. Les quatre courbes restent sur les 30 derniers jours.
+                    </span>
                   </div>
                 </div>
                 <div className="admin-dashboard-period-fields">
@@ -4645,8 +4689,7 @@ export default function AdminPage() {
               <header>
                 <h3>Évolution de l’activité</h3>
                 <span>
-                  {dashboardPeriodLabel} · statut actuel, par{" "}
-                  {isDashboardDailyPeriod ? "jour" : "mois"} d’enregistrement
+                  {dashboardChartPeriodLabel} · statut actuel, par jour d’enregistrement
                 </span>
               </header>
               {isLoadingAccommodationStats || isLoadingInbox || isLoadingDebts ? (
@@ -4683,7 +4726,7 @@ export default function AdminPage() {
                     });
                     const hoveredDay = hoveredIndex === null
                       ? null
-                      : dashboardActivity[hoveredIndex] ?? null;
+                      : dashboardChartActivity[hoveredIndex] ?? null;
                     const hoveredPointX = hoveredIndex === null
                       ? plot.left
                       : chartLines[0]?.points[hoveredIndex]?.x ?? plot.left;
@@ -4717,7 +4760,7 @@ export default function AdminPage() {
                           <svg
                             viewBox="0 0 800 260"
                             role="img"
-                            aria-label={`Évolution ${isDashboardDailyPeriod ? "quotidienne" : "mensuelle"} : ${chart.series.map((series) => series.label).join(" et ")}, du ${dashboardPeriodLabel}`}
+                            aria-label={`Évolution quotidienne : ${chart.series.map((series) => series.label).join(" et ")}, du ${dashboardChartPeriodLabel}`}
                           >
                             <defs>
                               {chartLines.map((series) => (
@@ -4758,14 +4801,14 @@ export default function AdminPage() {
                                 </g>
                               );
                             })}
-                            {dashboardActivity.map((day, index) => {
+                            {dashboardChartActivity.map((day, index) => {
                               const labelInterval = Math.max(
                                 1,
-                                Math.ceil(dashboardActivity.length / 7),
+                                Math.ceil(dashboardChartActivity.length / 7),
                               );
                               if (
                                 index % labelInterval !== 0 &&
-                                index !== dashboardActivity.length - 1
+                                index !== dashboardChartActivity.length - 1
                               ) {
                                 return null;
                               }
@@ -4829,10 +4872,10 @@ export default function AdminPage() {
                                 })}
                               </g>
                             ))}
-                            {dashboardActivity.map((day, index) => {
+                            {dashboardChartActivity.map((day, index) => {
                               const x = chartLines[0]?.points[index]?.x ?? plot.left;
                               const step = (plot.right - plot.left) /
-                                Math.max(dashboardActivity.length - 1, 1);
+                                Math.max(dashboardChartActivity.length - 1, 1);
                               const hitWidth = Math.max(12, step);
                               return (
                                 <rect
@@ -7723,11 +7766,11 @@ export default function AdminPage() {
             <section className="admin-gallery-section">
               <header className="admin-gallery-section-heading">
                 <h3>Images utilisées sur la page client</h3>
-                <p>Chaque image affichée sur le site n’apparaît qu’une seule fois. Remplacez-la en choisissant un fichier sur votre appareil.</p>
+                <p>Les images sont triées par page, en commençant par l’accueil. Le badge précise la page et l’emplacement. Chaque image n’est utilisée qu’une fois.</p>
               </header>
-              {clientGalleryUsage.length ? (
+              {orderedClientGalleryUsage.length ? (
                 <div className="admin-gallery-grid">
-                  {clientGalleryUsage.map(({ slot, photo }) => (
+                  {orderedClientGalleryUsage.map(({ slot, photo }) => (
                     <AdminGalleryPhotoCard
                       key={slot}
                       photo={photo}

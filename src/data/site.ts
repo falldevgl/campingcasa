@@ -22,12 +22,11 @@ export type PaymentAccount = {
 };
 
 export const businessContactDetails = {
-  address: "Quartier Médine, Sokone, Sénégal",
-  email: "annifadione@gmail.com",
+  address: "Quartier Kandé Alassane, Route de Kolda, Ziguinchor, Sénégal",
+  email: "lokalprod@hotmail.fr",
   phoneNumbers: [
-    { display: "33 948 30 11", href: "tel:+221339483011" },
-    { display: "77 905 51 67", href: "tel:+221779055167" },
-    { display: "77 364 64 19", href: "tel:+221773646419" },
+    { display: "33 991 70 39", href: "tel:+221339917039" },
+    { display: "77 557 31 08", href: "tel:+221775573108" },
   ],
 };
 
@@ -41,14 +40,14 @@ export function getBusinessPhoneNumbers(configuredPhone: string) {
 }
 
 export const site: SiteSettings = {
-  name: "Keur Ana-Fi",
-  subtitle: "Maison des Bolongs",
-  location: "Sokone · Sine-Saloum · Sénégal",
+  name: "Camping Casamance",
+  subtitle: "Hôtel & Camping-Car",
+  location: "Ziguinchor · Casamance · Sénégal",
   whatsappNumber: "",
   whatsappConfirmed: false,
   phoneNumber: "",
-  email: "",
-  address: "",
+  email: "lokalprod@hotmail.fr",
+  address: "Quartier Kandé Alassane, Route de Kolda, Ziguinchor, Sénégal",
   paymentAccounts: [],
   coordinates: null,
   openingHours: [],

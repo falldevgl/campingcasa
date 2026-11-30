@@ -159,13 +159,13 @@ export default function EventsPage() {
   const imageTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    document.title = "Événements — Keur Ana-Fi, Maison des Bolongs";
+    document.title = "Événements — Camping Casamance à Ziguinchor";
     const description = document.querySelector<HTMLMetaElement>(
       'meta[name="description"]',
     );
     description?.setAttribute(
       "content",
-      "Découvrez les événements à venir et les événements passés de Keur Ana-Fi, Maison des Bolongs à Sokone.",
+      "Découvrez les événements à venir et les événements passés du Camping Casamance à Ziguinchor.",
     );
   }, []);
 
@@ -216,7 +216,7 @@ export default function EventsPage() {
         description={
           <>
             Retrouvez les <strong>activités à venir</strong> et les{" "}
-            <strong>moments à partager</strong> à Keur Ana-Fi.
+            <strong>moments à partager</strong> au Camping Casamance.
           </>
         }
         visual={
@@ -249,7 +249,7 @@ export default function EventsPage() {
               </p>
               <div className="events-hero-ticket-footer">
                 <span>
-                  {nextEvent?.location?.trim() || "Keur Ana-Fi · Sokone"}
+                  {nextEvent?.location?.trim() || "Camping Casamance · Ziguinchor"}
                 </span>
                 <strong>{nextEvent ? "À VENIR" : "BIENTÔT"}</strong>
               </div>

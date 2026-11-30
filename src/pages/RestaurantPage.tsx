@@ -263,7 +263,7 @@ async function downloadOrderReceiptImage(receipt: OrderReceipt) {
   addRule(y, "#e1dccf");
   y += 22;
 
-  addSectionTitle("Coordonnées de Keur Ana-Fi");
+  addSectionTitle("Coordonnées de Camping Casamance");
   y = addText(
     receipt.businessAddress,
     padding,
@@ -466,13 +466,13 @@ export default function RestaurantPage() {
   }, [descriptionContentKey]);
 
   useEffect(() => {
-    document.title = "Restaurant & Bar à Sokone — Keur Ana-Fi";
+    document.title = "Restaurant & Bar à Ziguinchor — Camping Casamance";
     const description = document.querySelector<HTMLMetaElement>(
       'meta[name="description"]',
     );
     description?.setAttribute(
       "content",
-      "Découvrez le restaurant et le bar de Keur Ana-Fi, Maison des Bolongs à Sokone. Consultez la carte et les informations confirmées.",
+      "Découvrez le restaurant et le bar du Camping Casamance à Ziguinchor. Consultez la carte et les informations confirmées.",
     );
   }, []);
 
@@ -631,7 +631,7 @@ export default function RestaurantPage() {
           className="restaurant-hero-copy"
           data-restaurant-reveal="hero-copy"
         >
-          <h1>Le goût du partage, à Sokone.</h1>
+          <h1>Le goût du partage, à Ziguinchor.</h1>
           <p>
             {availableMenu.length
               ? `Découvrez les ${availableMenu.length} références publiées et composez votre commande en quelques gestes.`
@@ -688,7 +688,7 @@ export default function RestaurantPage() {
           <div
             className={`restaurant-experience-gallery restaurant-experience-gallery-count-${restaurantExperiencePhotos.length}`}
             role="group"
-            aria-label="Photos de la galerie Keur Ana-Fi"
+            aria-label="Photos du Camping Casamance"
           >
             {restaurantExperiencePhotos.map((photo) => (
               <figure
@@ -726,7 +726,7 @@ export default function RestaurantPage() {
           <h2 className="restaurant-menu-section-title">AU MENU</h2>
           <p>
             Explorez notre sélection de plats et de boissons. Choisissez vos
-            envies et passez commande directement auprès de Keur Ana-Fi.
+            envies et passez commande directement auprès de Camping Casamance.
           </p>
         </div>
 
@@ -955,14 +955,12 @@ export default function RestaurantPage() {
             className="restaurant-order-modal"
             role="dialog"
             aria-modal="true"
-            aria-labelledby={orderReceipt ? undefined : "restaurant-order-modal-title"}
-            aria-label={orderReceipt ? "Récapitulatif de commande" : undefined}
+            aria-label={
+              orderReceipt ? "Récapitulatif de commande" : "Votre panier"
+            }
           >
             {!orderReceipt && (
               <header className="restaurant-order-modal-header">
-                <div>
-                  <h2 id="restaurant-order-modal-title">Votre panier</h2>
-                </div>
                 <button
                   className="restaurant-order-modal-close"
                   type="button"
@@ -1157,7 +1155,7 @@ export default function RestaurantPage() {
                         </p>
                       </section>
                       <footer>
-                        <h4>Coordonnées de Keur Ana-Fi</h4>
+                        <h4>Coordonnées de Camping Casamance</h4>
                         <p>{orderReceipt.businessAddress}</p>
                         {orderReceipt.businessPhones.length > 0 && (
                           <p>Téléphone : {orderReceipt.businessPhones.join(" · ")}</p>

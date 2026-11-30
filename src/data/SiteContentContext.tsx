@@ -113,27 +113,27 @@ const defaultContent: SiteContent = {
     "canapé",
   ],
   homeContent: {
-    heroTitle: "Votre escale au cœur du Sine-Saloum",
+    heroTitle: "Votre escale au cœur de la Casamance",
     heroDescription:
-      "Une maison accueillante à Sokone, au bord des bolongs.",
-    welcomeTitle: "Bienvenue à la Maison des Bolongs",
+      "Un camping accueillant à Ziguinchor, au cœur de la nature.",
+    welcomeTitle: "Bienvenue au Camping Casamance",
     welcomeDescription:
-      "À Sokone, Keur Ana-Fi vous accueille au bord des bolongs, dans une atmosphère chaleureuse.",
+      "À Ziguinchor, le Camping Casamance vous accueille dans une atmosphère conviviale, entre détente et nature.",
     stayTitle: "Le plaisir de faire une pause",
     stayDescription:
-      "Des chambres paisibles pour prendre le temps à Sokone.",
+      "Des hébergements climatisés avec vue sur le jardin pour prendre le temps à Ziguinchor.",
     stayFeatureTitle: "Une escale pensée pour vous",
     stayFeatureDescription:
       "Découvrez les hébergements proposés et les informations utiles pour préparer votre visite.",
     restaurantTitle: "Restaurant & bar",
     restaurantDescription:
-      "Une cuisine à partager, et un bar pour prolonger la soirée.",
-    eventsTitle: "Les rendez-vous de la maison",
+      "Une cuisine à partager, un bar et un cadre verdoyant pour prolonger la soirée.",
+    eventsTitle: "Les rendez-vous du camping",
     eventsDescription:
-      "Rencontres et temps forts annoncés par Keur Ana-Fi.",
-    galleryTitle: "Keur Ana-Fi en images",
+      "Rencontres, activités et temps forts annoncés par Camping Casamance.",
+    galleryTitle: "Camping Casamance en images",
     galleryDescription:
-      "La maison et les paysages de Sokone en quelques images.",
+      "Le camping, ses hébergements et ses paysages en quelques images.",
   },
 };
 
@@ -192,20 +192,29 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
         setError(`Impossible de charger le contenu du site : ${queryError.message}`);
       } else if (data?.content && typeof data.content === "object") {
         const savedContent = data.content as Partial<SiteContent>;
-        const hasSavedGallerySelection =
+        const savedGallerySelection =
           typeof savedContent.clientGalleryPhotoIds === "object" &&
           savedContent.clientGalleryPhotoIds !== null &&
-          !Array.isArray(savedContent.clientGalleryPhotoIds);
-        const clientGalleryPhotoIds = hasSavedGallerySelection
+          !Array.isArray(savedContent.clientGalleryPhotoIds)
+            ? savedContent.clientGalleryPhotoIds
+            : null;
+        const normalizedSavedGallerySelection = savedGallerySelection
           ? clientGallerySlots.reduce<ClientGallerySelection>(
               (selection, slot) => {
-                const photoId = savedContent.clientGalleryPhotoIds?.[slot];
-                if (typeof photoId === "string") selection[slot] = photoId;
+                const photoId = savedGallerySelection[slot];
+                if (typeof photoId === "string" && photoId.trim()) {
+                  selection[slot] = photoId;
+                }
                 return selection;
               },
               {},
             )
           : null;
+        const clientGalleryPhotoIds =
+          normalizedSavedGallerySelection &&
+          Object.keys(normalizedSavedGallerySelection).length > 0
+            ? normalizedSavedGallerySelection
+            : null;
         const paymentAccounts = Array.isArray(savedContent.site?.paymentAccounts)
           ? savedContent.site.paymentAccounts.filter(isPaymentAccount)
           : [];

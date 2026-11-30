@@ -88,13 +88,13 @@ export default function ContactPage() {
   }, [messageSent]);
 
   useEffect(() => {
-    document.title = "Contact — Keur Ana-Fi, Maison des Bolongs";
+    document.title = "Contact — Camping Casamance à Ziguinchor";
     const description = document.querySelector<HTMLMetaElement>(
       'meta[name="description"]',
     );
     description?.setAttribute(
       "content",
-      "Contactez Keur Ana-Fi, Maison des Bolongs à Sokone, pour une question sur l’hébergement, le restaurant ou votre séjour.",
+      "Contactez Camping Casamance à Ziguinchor pour une question sur l’hébergement, le restaurant ou votre séjour.",
     );
   }, []);
 
@@ -228,7 +228,7 @@ export default function ContactPage() {
               <div>
                 <h3>Message envoyé avec succès</h3>
                 <p>
-                  Votre message a bien été reçu par Keur Ana-Fi. Notre équipe
+                  Votre message a bien été reçu par Camping Casamance. Notre équipe
                   vous répondra dès que possible.
                 </p>
               </div>
@@ -348,7 +348,7 @@ export default function ContactPage() {
           <iframe
             className="contact-map-embed"
             data-client-reveal="card"
-            title="Carte Google Maps de Keur Ana-Fi"
+            title="Carte Google Maps de Camping Casamance"
             src={`https://www.google.com/maps?q=${site.coordinates.latitude},${site.coordinates.longitude}&output=embed`}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
@@ -390,8 +390,9 @@ export default function ContactPage() {
           <details data-client-reveal="card">
             <summary>Comment réserver une chambre ?</summary>
             <p>
-              Envoyez une demande via la page{" "}
-              <Link to="/reservation">Réservation</Link>. La disponibilité doit
+              Choisissez un hébergement sur la page{" "}
+              <Link to="/hebergement">Hébergement</Link>, puis cliquez sur
+              « Réserver » pour ouvrir le formulaire. La disponibilité doit
               être confirmée par l’établissement.
             </p>
           </details>

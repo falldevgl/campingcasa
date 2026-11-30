@@ -24,7 +24,6 @@ import {
 import { useSiteContent } from "./data/SiteContentContext";
 import EventsPage from "./pages/EventsPage";
 import AccommodationPage from "./pages/AccommodationPage";
-import ReservationPage from "./pages/ReservationPage";
 import RestaurantPage from "./pages/RestaurantPage";
 import GalleryPage from "./pages/GalleryPage";
 import ContactPage from "./pages/ContactPage";
@@ -46,54 +45,7 @@ function HomeExperienceGalleryPhoto({ photo }: { photo: GalleryPhoto | null }) {
   );
 }
 
-const customerReviews = [
-  {
-    name: "Aminata Ndiaye",
-    quote:
-      "J'ai passé un excellent séjour à Keur Anna-Fi. L'accueil était chaleureux, les chambres confortables et le cadre reposant. Je recommande vivement cet établissement.",
-  },
-  {
-    name: "Mamadou Diop",
-    quote:
-      "Un endroit agréable pour se détendre et profiter du calme. Le personnel est accueillant et disponible. J'ai particulièrement apprécié la qualité du service.",
-  },
-  {
-    name: "Fatou Sarr",
-    quote:
-      "Une belle découverte à Sokone, C'est une adresse que je garderai pour mes prochains séjours.",
-  },
-  {
-    name: "Ibrahima Ba",
-    quote:
-      "J'ai beaucoup apprécié mon passage à Keur Ana-Fi. Les chambres sont propres, le restaurant propose de bons plats et le personnel est sympathique.",
-  },
-  {
-    name: "Mariama Fall",
-    quote: "bilay yéna meilleur si waloum restauration ak hebergement contane na trop",
-  },
-  {
-    name: "Cheikh",
-    quote: "Keur Ana-Fi Je recommande !",
-  },
-  {
-    name: "Awa Diouf",
-    quote:
-      "les repas et le cadre naturel, tout était réuni pour passer un bon moment khana dilén nianal rek gena dém si kaname.",
-  },
-  {
-    name: "Ousmane Faye",
-    quote: "Une très belle adresse dans le Sine-Saloum.",
-  },
-  {
-    name: "Sokhna Mbaye",
-    quote:
-      "féte bou nékh laniou fa organisé wone Nous avons passé un agréable moment entre amis.",
-  },
-  {
-    name: "Abdoulaye Sow",
-    quote: "Un établissement que je recommande à ceux qui visitent Sokone.",
-  },
-];
+const customerReviews: { name: string; quote: string }[] = [];
 
 function App() {
   const { pathname, search, hash } = useLocation();
@@ -171,7 +123,10 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/evenements" element={<EventsPage />} />
           <Route path="/hebergement" element={<AccommodationPage />} />
-          <Route path="/reservation" element={<ReservationPage />} />
+          <Route
+            path="/reservation"
+            element={<Navigate to="/hebergement" replace />}
+          />
           <Route path="/restaurant" element={<RestaurantPage />} />
           <Route path="/galerie" element={<GalleryPage />} />
           <Route path="/contact" element={<ContactPage />} />
@@ -247,8 +202,8 @@ function HomePage() {
     const photo = clientGalleryPhotos[slot];
     return photo ? [{ src: photo.url, alt: getGalleryPhotoAlt(photo) }] : [];
   });
-  const address = site.address.trim() || "Quartier Médine, Sokone, Sénégal";
-  const email = site.email.trim() || "annifadione@gmail.com";
+  const address = site.address.trim() || "Quartier Kandé Alassane, Route de Kolda, Ziguinchor, Sénégal";
+  const email = site.email.trim() || "lokalprod@hotmail.fr";
   const mapUrl = site.coordinates
     ? `https://www.google.com/maps?q=${site.coordinates.latitude},${site.coordinates.longitude}`
     : "https://maps.app.goo.gl/dmh1CR2zPtemMwzX9";
@@ -257,13 +212,13 @@ function HomePage() {
   );
 
   useEffect(() => {
-    document.title = "Keur Ana-Fi — Maison des Bolongs à Sokone";
+    document.title = "Camping Casamance — Hôtel & Camping-Car à Ziguinchor";
     const description = document.querySelector<HTMLMetaElement>(
       'meta[name="description"]',
     );
     description?.setAttribute(
       "content",
-      "Découvrez Keur Ana-Fi, Maison des Bolongs à Sokone, au cœur du Sine-Saloum. Hébergement, restaurant et art de vivre au fil des bolongs.",
+      "Découvrez Camping Casamance à Ziguinchor : hébergement, restaurant, bar, piscine et détente au cœur de la Casamance.",
     );
   }, []);
 
@@ -339,9 +294,9 @@ function HomePage() {
           <div className="hero-content">
             <span
               className="home-hero-overline"
-              aria-label="La Maison des Bolongs"
+              aria-label="Le Camping Casamance"
             >
-              {Array.from("La Maison des Bolongs", (character, index) => (
+              {Array.from("Le Camping Casamance", (character, index) => (
                 <span
                   className="home-hero-overline-character"
                   aria-hidden="true"
@@ -386,7 +341,7 @@ function HomePage() {
             </div>
           )}
           <div className="welcome-copy" data-home-reveal="words" data-home-reveal-delay="1">
-            <span className="eyebrow">Keur Ana-Fi · Sokone</span>
+            <span className="eyebrow">Camping Casamance · Ziguinchor</span>
             <h2>{homeContent.welcomeTitle}</h2>
             <p>{homeContent.welcomeDescription}</p>
           </div>
@@ -399,7 +354,7 @@ function HomePage() {
         >
           <HomeSectionWave edge="top" />
           <div className="home-experiences-heading" data-home-reveal="words">
-            <span className="eyebrow">Vivre Keur Ana-Fi</span>
+            <span className="eyebrow">Vivre Camping Casamance</span>
             <h2 id="experiences-title">
               La maison, la table et le territoire
             </h2>
@@ -464,9 +419,9 @@ function HomePage() {
                   <Compass size={20} aria-hidden="true" />
                 </span>
                 <span className="eyebrow">Changer de rythme</span>
-                <h3>Sokone &amp; les bolongs</h3>
+                <h3>Ziguinchor &amp; la Casamance</h3>
                 <p>
-                  Partez à la découverte des bolongs et de Sokone.
+                  Partez à la découverte de Ziguinchor et de la Casamance.
                 </p>
                 <span className="home-experience-link">
                   Parcourir la galerie <ArrowUpRight size={17} aria-hidden="true" />
@@ -657,10 +612,10 @@ function HomePage() {
             <span className="eyebrow">Notre histoire &amp; nos valeurs</span>
             <h2 id="home-story-title">Une maison d’accueil et de partage</h2>
             <p>
-              L’histoire de Keur Ana-Fi s’écrit à Sokone, au fil des accueils et
-              des rencontres. Maison des Bolongs, elle porte des valeurs
-              simples : l’hospitalité, le partage et l’envie de faire découvrir
-              le Sine-Saloum.
+              Le Camping Casamance accueille les voyageurs à Ziguinchor dans
+              un cadre tourné vers la nature, l’hospitalité et le partage.
+              L’établissement propose aussi le restaurant, le bar et des
+              activités pour découvrir la Casamance.
             </p>
           </div>
         </section>
@@ -672,7 +627,7 @@ function HomePage() {
         >
           <div className="visit-heading" data-home-reveal="words">
             <span className="eyebrow">Informations pratiques</span>
-            <h2>Venir à la Maison des Bolongs</h2>
+            <h2>Venir au Camping Casamance</h2>
           </div>
           <div className="visit-cards">
             <article className="visit-card visit-location-card" data-home-reveal="review">

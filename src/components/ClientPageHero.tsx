@@ -9,7 +9,7 @@ type ClientPageHeroProps = {
   eyebrow?: string;
   title: ReactNode;
   description: ReactNode;
-  gallerySlot: ClientGallerySlot;
+  gallerySlot?: ClientGallerySlot;
   children?: ReactNode;
   visual?: ReactNode;
   centered?: boolean;
@@ -27,11 +27,13 @@ export default function ClientPageHero({
   hideTitle = false,
 }: ClientPageHeroProps) {
   const { content } = useSiteContent();
-  const heroPhoto = getClientGalleryPhotos(
-    content.galleryPhotos,
-    content.clientGalleryPhotoIds,
-    content.homeGalleryPhotoIds,
-  )[gallerySlot];
+  const heroPhoto = gallerySlot
+    ? getClientGalleryPhotos(
+        content.galleryPhotos,
+        content.clientGalleryPhotoIds,
+        content.homeGalleryPhotoIds,
+      )[gallerySlot]
+    : undefined;
 
   return (
     <header

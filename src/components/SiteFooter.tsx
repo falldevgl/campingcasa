@@ -18,8 +18,7 @@ import { navigation } from "../data/site";
 import { useSiteContent } from "../data/SiteContentContext";
 
 const defaultSocialLinks = [
-  { label: "TikTok", url: "https://vm.tiktok.com/ZS9fKAcQoHPGU-P0eoA/" },
-  { label: "Facebook", url: "https://www.facebook.com/share/17yfSTbL58/" },
+  { label: "Instagram", url: "https://www.instagram.com/camping_casamance.official/" },
 ];
 
 function getSocialIcon(label: string, url: string): LucideIcon {
@@ -36,8 +35,8 @@ function getSocialIcon(label: string, url: string): LucideIcon {
 export default function SiteFooter() {
   const { content } = useSiteContent();
   const { site } = content;
-  const email = site.email.trim() || "annifadione@gmail.com";
-  const address = site.address.trim() || "Quartier Médine, Sokone, Sénégal";
+  const email = site.email.trim() || "lokalprod@hotmail.fr";
+  const address = site.address.trim() || "Quartier Kandé Alassane, Route de Kolda, Ziguinchor, Sénégal";
   const socialLinks = (
     site.socialLinks.length ? site.socialLinks : defaultSocialLinks
   ).filter((item) => item.url.trim());

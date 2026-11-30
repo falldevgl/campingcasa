@@ -55,8 +55,8 @@ export default function LegalPage({ document }: { document: LegalDocument }) {
   const { title, description } = legalDocuments[document];
   const email = content.site.email.trim() || businessContactDetails.email;
   const address = content.site.address.trim() || businessContactDetails.address;
-  const siteName = content.site.name || "Keur Ana-Fi";
-  const siteSubtitle = content.site.subtitle || "Maison des Bolongs";
+  const siteName = content.site.name || "Camping Casamance";
+  const siteSubtitle = content.site.subtitle || "Hôtel & Camping-Car";
 
   useEffect(() => {
     window.document.title = `${title} — ${siteName}`;
@@ -135,7 +135,7 @@ export default function LegalPage({ document }: { document: LegalDocument }) {
                 Ces informations servent à traiter les messages, demandes de
                 réservation et commandes. Elles sont enregistrées avec
                 Supabase et accessibles aux administrateurs autorisés de
-                Keur Ana-Fi. Les reçus de commande sont conservés dans un
+                Camping Casamance. Les reçus de commande sont conservés dans un
                 espace de stockage privé accessible aux administrateurs.
               </p>
               <p>

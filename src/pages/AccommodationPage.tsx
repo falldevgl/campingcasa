@@ -374,10 +374,10 @@ export default function AccommodationPage() {
           className="accommodation-proof-heading"
           data-accommodation-reveal="heading"
         >
-          <span className="eyebrow">Keur Ana-Fi en quelques chiffres</span>
+          <span className="eyebrow">Camping Casamance en quelques chiffres</span>
           <h2>Des repères concrets pour préparer votre séjour</h2>
           <p>
-            Plus de 1 000 clients ont déjà séjourné à Keur Ana-Fi.
+            Hébergement, restaurant, piscine et cadre naturel à Ziguinchor.
           </p>
         </div>
         <div className="accommodation-proof-grid">

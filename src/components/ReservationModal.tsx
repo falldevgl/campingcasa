@@ -124,7 +124,7 @@ async function downloadReservationReceiptImage(
   addText(`Prix par nuit : ${formatPrice(receipt.pricePerNight)}`, "18px Arial, sans-serif", "#555d54");
   addText(`Total estimé : ${formatPrice(receipt.total)}`, "bold 24px Arial, sans-serif", "#123d32", 34, 12);
   addRule();
-  addText("Coordonnées de Keur Ana-Fi", "bold 21px Arial, sans-serif", "#214638", 30, 4);
+  addText("Coordonnées de Camping Casamance", "bold 21px Arial, sans-serif", "#214638", 30, 4);
   addText(business.address, "18px Arial, sans-serif", "#555d54");
   if (business.phones.length > 0) {
     addText(`Téléphone : ${business.phones.join(" · ")}`, "18px Arial, sans-serif", "#555d54");
@@ -325,15 +325,12 @@ export default function ReservationModal({
         className="reservation-modal"
         role="dialog"
         aria-modal="true"
-        aria-labelledby={reservationReceipt ? undefined : "reservation-modal-title"}
-        aria-label={reservationReceipt ? "Reçu de demande de réservation" : undefined}
+        aria-label={
+          reservationReceipt ? "Reçu de demande de réservation" : "Réserver une chambre"
+        }
       >
         {!reservationReceipt && (
           <header className="reservation-modal-header">
-            <div>
-              <h2 id="reservation-modal-title">Réserver une chambre</h2>
-              <span className="reservation-modal-room-tag">{room.name}</span>
-            </div>
             <button
               className="reservation-modal-close"
               type="button"
@@ -398,7 +395,7 @@ export default function ReservationModal({
                 </p>
               </section>
               <footer>
-                <h4>Coordonnées de Keur Ana-Fi</h4>
+                <h4>Coordonnées de Camping Casamance</h4>
                 <p>{content.site.address.trim() || businessContactDetails.address}</p>
                 <p>
                   Téléphone :{" "}

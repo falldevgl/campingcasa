@@ -126,7 +126,7 @@ async function downloadOrderReceiptImage(receipt: OrderReceipt) {
     y,
     contentWidth,
     "600 20px Arial, sans-serif",
-    "#597061",
+    "#8b1821",
     28,
   ) + 16;
   y = addText(
@@ -135,7 +135,7 @@ async function downloadOrderReceiptImage(receipt: OrderReceipt) {
     y,
     contentWidth,
     "bold 36px Arial, sans-serif",
-    "#123d32",
+    "#a31621",
     44,
   ) + 8;
   y = addText(
@@ -156,7 +156,7 @@ async function downloadOrderReceiptImage(receipt: OrderReceipt) {
     "#555d54",
     26,
   ) + 18;
-  addRule(y, "#214638", 3);
+  addRule(y, "#a31621", 3);
   y += 28;
 
   const addSectionTitle = (title: string) => {
@@ -166,7 +166,7 @@ async function downloadOrderReceiptImage(receipt: OrderReceipt) {
       y,
       contentWidth,
       "bold 21px Arial, sans-serif",
-      "#214638",
+      "#a31621",
       28,
     ) + 8;
   };
@@ -239,7 +239,7 @@ async function downloadOrderReceiptImage(receipt: OrderReceipt) {
     const font = isGrandTotal
       ? "bold 22px Arial, sans-serif"
       : "18px Arial, sans-serif";
-    const color = isGrandTotal ? "#123d32" : "#555d54";
+    const color = isGrandTotal ? "#a31621" : "#555d54";
     addText(label, padding, y, contentWidth - 210, font, color, 30);
     addText(
       formatPrice(value),

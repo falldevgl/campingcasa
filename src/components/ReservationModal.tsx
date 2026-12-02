@@ -107,24 +107,24 @@ async function downloadReservationReceiptImage(
     y += 28;
   };
 
-  addText(`${business.name} · ${business.subtitle}`, "600 20px Arial, sans-serif", "#597061", 30, 12);
-  addText("Reçu de demande de réservation", "bold 34px Arial, sans-serif", "#123d32", 44, 8);
-  addText(`Référence : ${receipt.reference}`, "bold 21px Arial, sans-serif", "#214638", 30);
+  addText(`${business.name} · ${business.subtitle}`, "600 20px Arial, sans-serif", "#8b1821", 30, 12);
+  addText("Reçu de demande de réservation", "bold 34px Arial, sans-serif", "#a31621", 44, 8);
+  addText(`Référence : ${receipt.reference}`, "bold 21px Arial, sans-serif", "#a31621", 30);
   addText(formatReceiptDate(receipt.createdAt), "18px Arial, sans-serif", "#555d54", 28, 12);
   addRule();
-  addText("Client", "bold 22px Arial, sans-serif", "#214638", 30, 4);
+  addText("Client", "bold 22px Arial, sans-serif", "#a31621", 30, 4);
   addText(receipt.customerName, "18px Arial, sans-serif", "#555d54");
   addText(receipt.customerPhone, "18px Arial, sans-serif", "#555d54", 30, 12);
-  addText("Détail du séjour", "bold 22px Arial, sans-serif", "#214638", 30, 4);
+  addText("Détail du séjour", "bold 22px Arial, sans-serif", "#a31621", 30, 4);
   addText(`Chambre : ${receipt.roomName}`, "18px Arial, sans-serif", "#555d54");
   addText(`Arrivée : ${formatStayDate(receipt.arrival)} à partir de ${receipt.estimatedArrivalTime}`, "18px Arial, sans-serif", "#555d54");
   addText(`Départ : ${formatStayDate(receipt.departure)}`, "18px Arial, sans-serif", "#555d54");
   addText(`Voyageurs : ${receipt.guests}`, "18px Arial, sans-serif", "#555d54", 30, 12);
   addRule();
   addText(`Prix par nuit : ${formatPrice(receipt.pricePerNight)}`, "18px Arial, sans-serif", "#555d54");
-  addText(`Total estimé : ${formatPrice(receipt.total)}`, "bold 24px Arial, sans-serif", "#123d32", 34, 12);
+  addText(`Total estimé : ${formatPrice(receipt.total)}`, "bold 24px Arial, sans-serif", "#a31621", 34, 12);
   addRule();
-  addText("Coordonnées de Camping Casamance", "bold 21px Arial, sans-serif", "#214638", 30, 4);
+  addText("Coordonnées de Camping Casamance", "bold 21px Arial, sans-serif", "#a31621", 30, 4);
   addText(business.address, "18px Arial, sans-serif", "#555d54");
   if (business.phones.length > 0) {
     addText(`Téléphone : ${business.phones.join(" · ")}`, "18px Arial, sans-serif", "#555d54");
@@ -135,7 +135,7 @@ async function downloadReservationReceiptImage(
   if (!context) throw new Error("Impossible de préparer l’image du reçu.");
   context.fillStyle = "#fff";
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = "#123d32";
+  context.fillStyle = "#a31621";
   context.fillRect(0, 0, width, 14);
   context.textBaseline = "top";
   textLines.forEach((line) => {

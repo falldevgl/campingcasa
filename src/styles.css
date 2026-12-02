@@ -18978,7 +18978,7 @@ button.admin-calendar-event:hover {
   gap: 8px;
   min-width: 0;
   padding: 12px 13px 10px;
-  border: 1px solid rgb(23 63 53 / 12%);
+  border: 1px solid rgb(163 22 33 / 12%);
   border-radius: 13px;
   background: #fff;
   box-shadow: 0 8px 20px rgb(42 48 40 / 9%);
@@ -18994,8 +18994,8 @@ button.admin-calendar-event:hover {
   left: 19px;
   width: 11px;
   height: 11px;
-  border-right: 1px solid rgb(23 63 53 / 12%);
-  border-bottom: 1px solid rgb(23 63 53 / 12%);
+  border-right: 1px solid rgb(163 22 33 / 12%);
+  border-bottom: 1px solid rgb(163 22 33 / 12%);
   background: #fff;
   content: "";
   transform: rotate(45deg);
@@ -19040,7 +19040,7 @@ button.admin-calendar-event:hover {
   height: 27px;
   flex: 0 0 27px;
   place-items: center;
-  border: 1px solid rgb(23 63 53 / 10%);
+  border: 1px solid rgb(163 22 33 / 10%);
   border-radius: 50%;
   color: #59645b;
   background: #edf0ec;
@@ -19062,8 +19062,8 @@ button.admin-calendar-event:hover {
 
 .testimonial-card:hover {
   z-index: 1;
-  border-color: rgb(23 63 53 / 24%);
-  box-shadow: 0 13px 26px rgb(35 54 43 / 14%);
+  border-color: rgb(163 22 33 / 24%);
+  box-shadow: 0 13px 26px rgb(75 13 20 / 14%);
   transform: translateY(-3px);
 }
 
@@ -22020,7 +22020,7 @@ button.admin-calendar-event:hover {
   isolation: isolate;
   overflow: hidden;
   color: #fff;
-  background: linear-gradient(118deg, #123d32 0%, #1d644b 54%, #123d32 100%);
+  background: linear-gradient(118deg, #86141d 0%, #b51e29 54%, #86141d 100%);
 }
 
 .home-page .events-teaser-card::before {
@@ -22031,7 +22031,7 @@ button.admin-calendar-event:hover {
   width: 540px;
   height: 540px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(160 223 181 / 24%), transparent 68%);
+  background: radial-gradient(circle, rgb(255 191 194 / 24%), transparent 68%);
   content: "";
   pointer-events: none;
   animation: home-events-glow 9s ease-in-out infinite alternate;
@@ -22076,10 +22076,10 @@ button.admin-calendar-event:hover {
   height: 82px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid rgb(221 247 230 / 48%);
+  border: 1px solid rgb(255 225 227 / 48%);
   border-radius: 26px;
   color: #fff;
-  background: linear-gradient(145deg, #2c805c, #174a3a);
+  background: linear-gradient(145deg, #c4161c, #86141d);
   box-shadow: 0 12px 30px rgb(0 0 0 / 20%), inset 0 1px rgb(255 255 255 / 18%);
   animation: home-events-float 5s ease-in-out infinite;
 }
@@ -22087,7 +22087,7 @@ button.admin-calendar-event:hover {
 .home-page .events-teaser-icon::before {
   position: absolute;
   inset: -7px;
-  border: 1px solid rgb(221 247 230 / 18%);
+  border: 1px solid rgb(255 225 227 / 18%);
   border-radius: 31px;
   content: "";
 }
@@ -22096,13 +22096,13 @@ button.admin-calendar-event:hover {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #c9efda;
+  color: #ffe1e2;
 }
 
 .home-page .events-teaser-copy .eyebrow::before {
   width: 24px;
   height: 1px;
-  background: #c9efda;
+  background: #ffe1e2;
   content: "";
 }
 
@@ -22153,9 +22153,9 @@ button.admin-calendar-event:hover {
 }
 
 .home-page .events-teaser .button-primary:hover {
-  border-color: #d7f0df;
-  color: #123d32;
-  background: #d7f0df;
+  border-color: #ffe1e2;
+  color: #a31621;
+  background: #ffe1e2;
   box-shadow: 0 14px 30px rgb(0 0 0 / 22%);
   transform: translateY(-3px);
 }
@@ -22215,7 +22215,8 @@ button.admin-calendar-event:hover {
 }
 
 #root:has(.site-header) {
-  --client-green: #173f35;
+  --client-red: #a31621;
+  --client-green: var(--client-red);
   --client-yellow: #d6b77a;
   --client-ivory: #f5f0e6;
   --client-white: #fff;
@@ -22233,7 +22234,7 @@ body:has(#root > .site-header) {
   --home-ink: var(--client-green);
   --home-green: var(--client-green);
   --home-gold: var(--client-yellow);
-  --home-coral: var(--client-green);
+  --home-coral: #c4161c;
   --home-paper: var(--client-ivory);
   --home-muted: var(--client-brown);
   background: var(--client-ivory);
@@ -22248,7 +22249,7 @@ body:has(#root > .site-header) {
 }
 
 #root:has(.site-header) .site-header {
-  border-color: rgb(23 63 53 / 14%);
+  border-color: rgb(163 22 33 / 14%);
   color: var(--client-green);
   background: rgb(255 255 255 / 97%);
 }
@@ -22293,7 +22294,7 @@ body:has(#root > .site-header) {
 #root:has(.site-header) .nav-link:hover,
 #root:has(.site-header) .nav-link.is-active {
   color: var(--client-green);
-  background: rgb(23 63 53 / 9%);
+  background: rgb(163 22 33 / 9%);
 }
 
 #root:has(.site-header) .nav-contact-link,
@@ -22301,7 +22302,7 @@ body:has(#root > .site-header) {
 #root:has(.site-header) .nav-contact-link.is-active {
   color: var(--client-white);
   background: var(--client-green);
-  box-shadow: 0 7px 18px rgb(23 63 53 / 18%);
+  box-shadow: 0 7px 18px rgb(163 22 33 / 18%);
 }
 
 #root:has(.site-header) .nav-contact-link:hover {
@@ -22399,7 +22400,7 @@ body:has(#root > .site-header) {
 
 #root:has(.site-header) .home-page .home-experience-icon,
 #root:has(.site-header) .contact-detail-icon {
-  border-color: rgb(23 63 53 / 16%);
+  border-color: rgb(163 22 33 / 16%);
   color: var(--client-green);
   background: var(--client-ivory);
 }
@@ -22494,7 +22495,7 @@ body:has(#root > .site-header) {
 #root:has(.site-header) .restaurant-menu-card,
 #root:has(.site-header) .restaurant-reservation-card,
 #root:has(.site-header) .legal-content {
-  border-color: rgb(23 63 53 / 16%);
+  border-color: rgb(163 22 33 / 16%);
   background: var(--client-white);
 }
 
@@ -22508,7 +22509,7 @@ body:has(#root > .site-header) {
 
 #root:has(.site-header) .event-card-time,
 #root:has(.site-header) .event-card-location {
-  border-color: rgb(23 63 53 / 15%);
+  border-color: rgb(163 22 33 / 15%);
   color: var(--client-green);
   background: var(--client-white);
 }
@@ -22550,7 +22551,7 @@ body:has(#root > .site-header) {
 
 #root:has(.site-header) .reservation-modal-room-tag,
 #root:has(.site-header) .reservation-payment-instructions {
-  border-color: rgb(23 63 53 / 18%);
+  border-color: rgb(163 22 33 / 18%);
   background: var(--client-ivory);
 }
 
@@ -22571,7 +22572,7 @@ body:has(#root > .site-header) {
 }
 
 #root:has(.site-header) .legal-page-header {
-  border-color: rgb(23 63 53 / 22%);
+  border-color: rgb(163 22 33 / 22%);
 }
 
 #root:has(.site-header) .legal-content a,
@@ -22663,7 +22664,7 @@ body:has(#root > .site-header) {
 #root:has(.site-header) .restaurant-page .restaurant-menu-card:hover,
 #root:has(.site-header) .legal-content section:hover {
   border-color: var(--client-yellow);
-  box-shadow: 0 18px 38px rgb(23 63 53 / 12%);
+  box-shadow: 0 18px 38px rgb(163 22 33 / 12%);
   transform: translateY(-4px);
 }
 
@@ -22965,14 +22966,14 @@ body:has(#root > .site-header) {
       118deg,
       rgb(255 255 255 / 54%),
       rgb(255 255 255 / 16%) 38%,
-      rgb(224 239 231 / 24%) 72%,
+      rgb(255 226 227 / 24%) 72%,
       rgb(255 255 255 / 34%)
     ),
-    rgb(225 239 231 / 16%);
+    rgb(255 229 230 / 16%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 96%),
     inset 0 0 0 1px rgb(255 255 255 / 18%),
-    inset 0 -1px 0 rgb(23 63 53 / 12%),
+    inset 0 -1px 0 rgb(163 22 33 / 12%),
     0 20px 56px rgb(6 28 21 / 28%);
   backdrop-filter: blur(32px) saturate(200%) brightness(1.08);
   -webkit-backdrop-filter: blur(32px) saturate(200%) brightness(1.08);
@@ -23094,7 +23095,7 @@ body:has(#root > .site-header) {
 
   #root:has(.site-header) .primary-navigation-mobile .nav-link.is-active {
     color: var(--client-green);
-    background: rgb(23 63 53 / 10%);
+    background: rgb(163 22 33 / 10%);
   }
 
   #root:has(.site-header)
@@ -23226,20 +23227,20 @@ body:has(#root > .site-header) {
 #root:has(.site-header) .home-page .home-gallery-action .button,
 #root:has(.site-header) .home-page .visit-link,
 #root:has(.site-header) .home-page .events-teaser .events-teaser-button {
-  border: 1px solid rgb(23 63 53 / 24%);
-  color: #123d32;
+  border: 1px solid rgb(163 22 33 / 24%);
+  color: var(--client-red);
   background:
     linear-gradient(
       125deg,
       rgb(255 255 255 / 82%),
-      rgb(215 237 225 / 62%) 52%,
+      rgb(255 225 227 / 62%) 52%,
       rgb(255 255 255 / 74%)
     );
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 96%),
     inset 0 0 0 1px rgb(255 255 255 / 22%),
-    inset 0 -1px 0 rgb(23 63 53 / 10%),
-    0 10px 24px rgb(9 48 36 / 15%);
+    inset 0 -1px 0 rgb(163 22 33 / 10%),
+    0 10px 24px rgb(75 13 20 / 15%);
   backdrop-filter: blur(16px) saturate(175%);
   -webkit-backdrop-filter: blur(16px) saturate(175%);
   transition:
@@ -23254,18 +23255,18 @@ body:has(#root > .site-header) {
 #root:has(.site-header) .home-page .home-gallery-action .button:hover,
 #root:has(.site-header) .home-page .visit-link:hover,
 #root:has(.site-header) .home-page .events-teaser .events-teaser-button:hover {
-  border-color: rgb(23 63 53 / 36%);
-  color: #123d32;
+  border-color: rgb(163 22 33 / 36%);
+  color: var(--client-red);
   background:
     linear-gradient(
       125deg,
       rgb(255 255 255 / 92%),
-      rgb(194 224 207 / 78%) 52%,
+      rgb(255 207 210 / 78%) 52%,
       rgb(246 250 247 / 88%)
     );
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 100%),
-    0 14px 28px rgb(9 48 36 / 20%);
+    0 14px 28px rgb(75 13 20 / 20%);
   transform: translateY(-2px);
 }
 
@@ -23407,4 +23408,99 @@ body:has(#root > .site-header) {
     linear-gradient(140deg, #253329, #19221c);
   box-shadow: 0 10px 24px rgb(0 0 0 / 16%);
   transform: translateY(-1px);
+}
+
+#root:has(.site-header) .client-page .client-page-hero-shade {
+  background:
+    linear-gradient(
+      90deg,
+      rgb(48 7 12 / 80%),
+      rgb(68 10 17 / 46%) 56%,
+      rgb(78 12 20 / 12%)
+    ),
+    linear-gradient(0deg, rgb(44 7 12 / 62%), transparent 68%);
+}
+
+#root:has(.site-header) .home-page .home-hero-overlay {
+  background:
+    linear-gradient(
+      90deg,
+      rgb(48 7 12 / 67%),
+      rgb(68 10 17 / 42%) 54%,
+      rgb(78 12 20 / 47%)
+    ),
+    linear-gradient(0deg, rgb(44 7 12 / 56%), transparent 46%, rgb(78 12 20 / 15%));
+}
+
+#root:has(.site-header) .home-page .home-hero-overlay::after {
+  background:
+    radial-gradient(ellipse at 30% 55%, rgb(244 183 75 / 18%), transparent 28%),
+    radial-gradient(ellipse at 72% 42%, rgb(196 22 28 / 18%), transparent 32%);
+}
+
+#root:has(.site-header) .accommodation-page .accommodation-hero {
+  background:
+    radial-gradient(ellipse at 82% 18%, rgb(229 168 50 / 20%), transparent 32%),
+    linear-gradient(120deg, #86141d, #a31621 58%, #6f1018);
+}
+
+#root:has(.site-header) .accommodation-page .accommodation-hero-shade {
+  background:
+    linear-gradient(
+      90deg,
+      rgb(48 7 12 / 67%),
+      rgb(68 10 17 / 42%) 54%,
+      rgb(78 12 20 / 47%)
+    ),
+    linear-gradient(0deg, rgb(44 7 12 / 56%), transparent 46%, rgb(78 12 20 / 15%));
+}
+
+#root:has(.site-header) .restaurant-page .restaurant-hero {
+  background: #651018;
+}
+
+#root:has(.site-header) .restaurant-page .restaurant-hero-shade {
+  background:
+    radial-gradient(ellipse at 79% 26%, rgb(230 184 102 / 17%), transparent 34%),
+    linear-gradient(90deg, rgb(48 7 12 / 89%), rgb(68 10 17 / 59%) 58%, rgb(78 12 20 / 17%)),
+    linear-gradient(0deg, rgb(44 7 12 / 40%), transparent 58%);
+}
+
+#root:has(.site-header) .events-page .events-hero-ticket {
+  border-color: rgb(241 213 148 / 76%);
+  background:
+    radial-gradient(circle at 100% 0, rgb(241 213 148 / 16%), transparent 44%),
+    linear-gradient(145deg, rgb(163 22 33 / 97%), rgb(75 9 17 / 98%));
+}
+
+#root:has(.site-header) .accommodation-page .accommodation-hero-emblem {
+  border-color: rgb(255 225 227 / 42%);
+  color: #ffe1a0;
+  background:
+    radial-gradient(circle, rgb(255 225 227 / 13%) 0 42%, transparent 43%),
+    rgb(103 12 23 / 36%);
+  box-shadow:
+    0 0 0 14px rgb(163 22 33 / 16%),
+    0 0 0 42px rgb(163 22 33 / 12%);
+}
+
+#root:has(.site-header) .restaurant-page .restaurant-hero-seal {
+  border-color: rgb(244 221 174 / 58%);
+  background: rgb(103 12 23 / 52%);
+  box-shadow: 0 0 0 9px rgb(196 22 28 / 18%);
+}
+
+#root:has(.site-header) .restaurant-page .restaurant-floating-cart {
+  border-color: #e0b15b;
+  background: linear-gradient(135deg, #b51e29, #86141d);
+  box-shadow: 0 12px 30px rgb(75 9 17 / 32%);
+}
+
+#root:has(.site-header) .restaurant-page .restaurant-floating-cart:hover {
+  background: linear-gradient(135deg, #c92330, #9b1722);
+}
+
+#root:has(.site-header) .home-page .events-teaser-icon {
+  border-color: rgb(255 225 227 / 48%);
+  background: linear-gradient(145deg, #c4161c, #86141d);
 }

@@ -23,7 +23,7 @@ export type PaymentAccount = {
 
 export const businessContactDetails = {
   address: "Quartier Kandé Alassane, Route de Kolda, Ziguinchor, Sénégal",
-  email: "lokalprod@hotmail.fr",
+  email: "campingcasamance6@gmail.com",
   phoneNumbers: [
     { display: "33 991 70 39", href: "tel:+221339917039" },
     { display: "77 557 31 08", href: "tel:+221775573108" },
@@ -46,7 +46,7 @@ export const site: SiteSettings = {
   whatsappNumber: "",
   whatsappConfirmed: false,
   phoneNumber: "",
-  email: "lokalprod@hotmail.fr",
+  email: "campingcasamance6@gmail.com",
   address: "Quartier Kandé Alassane, Route de Kolda, Ziguinchor, Sénégal",
   paymentAccounts: [],
   coordinates: null,

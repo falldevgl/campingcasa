@@ -51,8 +51,11 @@ export default function SiteHeader() {
         to="/"
         aria-label={`${site.name}, accueil`}
       >
-        <span className="brand-name">{site.name}</span>
-        <span className="brand-subtitle">{site.subtitle}</span>
+        <img
+          className="brand-logo"
+          src="/camping-casamance-logo.png"
+          alt=""
+        />
       </Link>
 
       <div className="site-header-actions">

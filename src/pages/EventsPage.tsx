@@ -227,7 +227,7 @@ export default function EventsPage() {
           >
             <div className="events-hero-ticket">
               <div className="events-hero-ticket-heading">
-                <span>AGENDA · SINE-SALOUM</span>
+                <span>AGENDA · CAMPING CASA</span>
                 <span className="events-hero-calendar-icon">
                   <CalendarDays size={20} strokeWidth={1.5} />
                 </span>

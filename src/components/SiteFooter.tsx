@@ -35,7 +35,7 @@ function getSocialIcon(label: string, url: string): LucideIcon {
 export default function SiteFooter() {
   const { content } = useSiteContent();
   const { site } = content;
-  const email = site.email.trim() || "lokalprod@hotmail.fr";
+  const email = site.email.trim() || "campingcasamance6@gmail.com";
   const address = site.address.trim() || "Quartier Kandé Alassane, Route de Kolda, Ziguinchor, Sénégal";
   const socialLinks = (
     site.socialLinks.length ? site.socialLinks : defaultSocialLinks
@@ -52,8 +52,11 @@ export default function SiteFooter() {
       <div className="footer-main">
         <div className="footer-brand-block">
           <Link className="brand footer-brand" to="/">
-            <span className="brand-name">{site.name}</span>
-            <span className="brand-subtitle">{site.subtitle}</span>
+            <img
+              className="brand-logo"
+              src="/camping-casamance-logo.png"
+              alt=""
+            />
           </Link>
           <p className="footer-intro">
             {site.name}, {site.subtitle} · {site.location}.

@@ -230,6 +230,10 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
           site: {
             ...defaultContent.site,
             ...savedContent.site,
+            email:
+              savedContent.site?.email === "lokalprod@hotmail.fr"
+                ? defaultContent.site.email
+                : savedContent.site?.email ?? defaultContent.site.email,
             paymentAccounts,
           },
         });

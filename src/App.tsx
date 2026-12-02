@@ -203,7 +203,7 @@ function HomePage() {
     return photo ? [{ src: photo.url, alt: getGalleryPhotoAlt(photo) }] : [];
   });
   const address = site.address.trim() || "Quartier Kandé Alassane, Route de Kolda, Ziguinchor, Sénégal";
-  const email = site.email.trim() || "lokalprod@hotmail.fr";
+  const email = site.email.trim() || "campingcasamance6@gmail.com";
   const mapUrl = site.coordinates
     ? `https://www.google.com/maps?q=${site.coordinates.latitude},${site.coordinates.longitude}`
     : "https://maps.app.goo.gl/dmh1CR2zPtemMwzX9";

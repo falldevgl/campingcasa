@@ -20372,6 +20372,12 @@ button.admin-calendar-event:hover {
   }
 }
 
+@media (max-width: 1024px) {
+  .accommodation-page .accommodation-hero-emblem {
+    display: none;
+  }
+}
+
 @media (max-width: 760px) {
   .accommodation-page .accommodation-hero {
     min-height: 0;
